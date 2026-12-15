@@ -19,12 +19,12 @@ export function nextMark(sport: Sport, metres: number) {
   return { pct: Math.min(100, Math.round((metres / next[0]) * 100)), name: next[1], target: next[0] };
 }
 export const CHEERS = [
-  "Banked. Future you on the Bow River says thanks.",
-  "One more brick in the 70.3 wall.",
+  "Banked.",
+  "Another one in the legs.",
   "That's how finishers are made.",
-  "Consistency beats intensity. Nailed it.",
-  "Cochrane is getting closer.",
-  "Logged and loved.",
+  "Consistency beats intensity.",
+  "Cochrane got a little closer.",
+  "Logged. Future you says thanks.",
   "Small wins, big finish line.",
 ];
 export const cheer = () => CHEERS[Math.floor(Math.random() * CHEERS.length)];

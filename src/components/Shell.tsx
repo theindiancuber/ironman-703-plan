@@ -1,59 +1,43 @@
 import type { ReactNode } from "react";
-import { CalendarDays, House, ListChecks, Users, UserRound } from "lucide-react";
 import { go } from "../lib/router";
 import { useStore } from "../lib/store";
-import { Avatar } from "./ui";
 import { daysToRace, streak } from "../lib/stats";
+import { BIB, Label } from "./ui";
 
-const TABS = [
-  { id: "today", label: "Today", I: House },
-  { id: "week", label: "Week", I: CalendarDays },
-  { id: "log", label: "Log", I: ListChecks },
-  { id: "team", label: "Team", I: Users },
-  { id: "me", label: "Me", I: UserRound },
-];
+const TABS = [["today", "Today"], ["week", "Week"], ["log", "Log"], ["team", "Team"], ["me", "Me"]] as const;
 export function Shell({ page, children }: { page: string; children: ReactNode }) {
   const { me, data, demo } = useStore();
-  const st = streak(data, me);
   return (
     <div className="min-h-dvh md:flex">
-      {/* Laptop: sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-card/60 p-5 md:flex lg:w-72">
-        <div className="flex items-center gap-3">
-          <img src="icon.svg" alt="" className="size-11 rounded-xl" />
-          <div><div className="font-display text-2xl font-extrabold leading-none">70.3 CALGARY</div><div className="text-sm text-mute">Training for two</div></div>
-        </div>
-        <div className="hero-bg mt-6 rounded-2xl p-4 text-white">
-          <div className="font-display text-5xl font-extrabold leading-none">{daysToRace()}</div>
-          <div className="text-sm opacity-80">days to race day</div>
-        </div>
-        <nav className="mt-6 space-y-1" aria-label="Sections">
-          {TABS.map(({ id, label, I }) => (
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-rule px-6 py-7 md:flex">
+        <div className="num text-[44px]">70.3</div>
+        <Label className="mt-1">Calgary · 25 Jul 2027</Label>
+        <nav className="mt-10 flex flex-col" aria-label="Sections">
+          {TABS.map(([id, label]) => (
             <button key={id} onClick={() => go(id)} aria-current={page === id ? "page" : undefined}
-              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left font-semibold transition ${page === id ? "bg-card2 text-ink" : "text-mute hover:bg-card2/50"}`}>
-              <I size={20} className={page === id ? "text-sun" : ""} />{label}
+              className={`hair flex min-h-12 items-center justify-between text-left font-mono text-[13px] uppercase tracking-[.08em] ${page === id ? "text-ink" : "text-ink3 hover:text-ink"}`}>
+              {label}{page === id && <span className="size-1.5 rounded-full bg-signal" />}
             </button>
           ))}
         </nav>
-        <div className="mt-auto flex items-center gap-3 rounded-2xl bg-card2 p-3">
-          <Avatar p={me} size={40} />
-          <div className="min-w-0"><div className="font-semibold">{me}</div><div className="text-sm text-mute">🔥 {st}-day streak</div></div>
+        <div className="mt-auto startline pt-3">
+          <Label>Bib {BIB[me]} · {me}</Label>
+          <div className="mt-2 flex gap-6 font-mono text-[13px] tab"><span><b className="font-medium">{daysToRace()}</b> <span className="text-ink3">days</span></span><span><b className="font-medium">{streak(data, me)}</b> <span className="text-ink3">streak</span></span></div>
+          {demo && <Label className="mt-4 !text-signal">Demo · fake data</Label>}
         </div>
-        {demo && <div className="mt-3 rounded-xl bg-sun2/15 p-2 text-center text-xs font-semibold text-sun2">DEMO: fake data, nothing is saved online</div>}
       </aside>
 
-      <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-safe md:px-8 md:pb-12">
-        {demo && <div className="mt-2 rounded-xl bg-sun2/15 p-2 text-center text-xs font-semibold text-sun2 md:hidden">DEMO: fake data, nothing is saved online</div>}
+      <main className="mx-auto w-full max-w-[1100px] px-5 pb-28 pt-safe md:px-12 md:pb-16">
+        {demo && <Label className="pt-3 !text-signal md:hidden">Demo · fake data · nothing saved online</Label>}
         {children}
       </main>
 
-      {/* Phone: bottom tabs */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/85 pb-safe backdrop-blur-xl md:hidden" aria-label="Sections">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-rule bg-paper pb-safe md:hidden" aria-label="Sections">
         <div className="mx-auto flex max-w-lg">
-          {TABS.map(({ id, label, I }) => (
+          {TABS.map(([id, label]) => (
             <button key={id} onClick={() => go(id)} aria-current={page === id ? "page" : undefined}
-              className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${page === id ? "text-sun" : "text-mute"}`}>
-              <I size={22} strokeWidth={page === id ? 2.6 : 2} />{label}
+              className={`relative flex min-h-14 flex-1 items-center justify-center font-mono text-[11px] font-medium uppercase tracking-[.1em] ${page === id ? "text-ink" : "text-ink3"}`}>
+              {page === id && <span className="absolute top-0 h-[2px] w-8 bg-signal" />}{label}
             </button>
           ))}
         </div>

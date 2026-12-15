@@ -20,7 +20,7 @@ export function StoreProvider({ me, backend, demo, signOut, children }: { me: Pe
     return () => { off(); document.removeEventListener("visibilitychange", vis); };
   }, [b, reload]);
   const value = useMemo(() => (data ? { me, data, backend: b, reload, demo, signOut } : null), [me, data, b, reload, demo, signOut]);
-  if (err && !data) return <div className="grid min-h-dvh place-items-center p-8 text-center text-mute">Couldn't load: {err}<br /><button className="mt-4 text-sun underline" onClick={reload}>Try again</button></div>;
-  if (!value) return <div className="grid min-h-dvh place-items-center"><div className="size-10 animate-spin rounded-full border-4 border-line border-t-sun" /></div>;
+  if (err && !data) return <div className="grid min-h-dvh place-items-center p-8 text-center text-ink2">Couldn't load: {err}<br /><button className="mt-4 underline" onClick={reload}>Try again</button></div>;
+  if (!value) return <div className="grid min-h-dvh place-items-center"><div className="size-10 animate-spin rounded-full border-2 border-rule border-t-ink" /></div>;
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

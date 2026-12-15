@@ -19,7 +19,7 @@ import { Me } from "./pages/Me";
 const DEMO = import.meta.env.VITE_DEMO === "1" || new URLSearchParams(location.search).has("demo");
 
 export default function App() {
-  if (DEMO) return <Authed me="Parth" demo signOut={() => alert("Demo mode: there's nothing to sign out of.")} />;
+  if (DEMO) return <Authed me="Parth" demo signOut={() => window.alert("Demo mode: nothing to sign out of.")} />;
   return <Gate />;
 }
 
@@ -61,4 +61,4 @@ function Pages() {
     </Shell>
   );
 }
-const Spinner = () => <div className="grid min-h-dvh place-items-center"><div className="size-10 animate-spin rounded-full border-4 border-line border-t-sun" /></div>;
+const Spinner = () => <div className="grid min-h-dvh place-items-center"><div className="size-10 animate-spin rounded-full border-2 border-rule border-t-ink" /></div>;

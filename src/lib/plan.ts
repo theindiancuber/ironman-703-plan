@@ -111,3 +111,14 @@ function build(date: string): Day {
 }
 // Is this session required for someone at this level?
 export const required = (s: Session, lv: Level) => !s.race && (!s.mid || lv === "middle");
+
+/** Planned minutes in a week: the height of that week's bar in the season profile. */
+export function weekMinutes(w: number) {
+  let m = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(START + "T00:00"); d.setDate(d.getDate() + (w - 1) * 7 + i);
+    const s = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    for (const x of day(s).ss) m += x.race ? 300 : x.min;
+  }
+  return m;
+}

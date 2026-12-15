@@ -1,63 +1,67 @@
 import { useEffect, useState } from "react";
-import { LogOut, Monitor, Moon, Sun } from "lucide-react";
 import { useStore } from "../lib/store";
 import { LEVELS, PHASES, type Level } from "../lib/plan";
 import { levelOf } from "../lib/stats";
-import { Avatar, Card, SectionTitle, toast } from "../components/ui";
+import { Bib, Label, Section, btnSecondary, toast } from "../components/ui";
 import { resetDemo } from "../lib/demo";
 
 type Theme = "auto" | "dark" | "light";
 export const applyTheme = (t: Theme) => {
-  const dark = t === "dark" || (t === "auto" && !matchMedia("(prefers-color-scheme: light)").matches);
+  const dark = t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.querySelector('meta[name=theme-color]')?.setAttribute("content", dark ? "#07131C" : "#F1F5F8");
+  document.querySelector("meta[name=theme-color]")?.setAttribute("content", dark ? "#11100E" : "#F2EDE4");
 };
-export const savedTheme = (): Theme => (localStorage.getItem("theme") as Theme) || "auto";
+export const savedTheme = (): Theme => { try { return (localStorage.getItem("theme") as Theme) || "auto"; } catch { return "auto"; } };
 
 export function Me() {
   const { me, data, backend, reload, signOut, demo } = useStore();
   const lv = levelOf(data, me);
   const [theme, setTheme] = useState<Theme>(savedTheme);
-  useEffect(() => { localStorage.setItem("theme", theme); applyTheme(theme); }, [theme]);
-  async function setLevel(l: Level) { await backend.saveLevel(l); await reload(); toast(`Plan set to ${l === "lean" ? "Lean" : "Middle"}`); }
-  const opt = (on: boolean) => `flex-1 rounded-2xl border p-4 text-left transition ${on ? "border-sun bg-sun/10" : "border-line bg-card"}`;
+  useEffect(() => { try { localStorage.setItem("theme", theme); } catch { /* ignore */ } applyTheme(theme); }, [theme]);
+  async function setLevel(l: Level) { await backend.saveLevel(l); await reload(); toast(`Plan set to ${l === "lean" ? "Lean" : "Middle"}.`); }
+  const row = (on: boolean) => `hair grid w-full grid-cols-[1fr_auto] items-center gap-4 py-4 text-left ${on ? "" : "text-ink2 hover:text-ink"}`;
+  const mark = (on: boolean) => <span className={`grid size-5 place-items-center rounded-full border ${on ? "border-signal" : "border-rule"}`}>{on && <span className="size-2.5 rounded-full bg-signal" />}</span>;
   return (
     <>
-      <div className="mt-6 flex items-center gap-4 md:mt-10"><Avatar p={me} size={64} /><div><h1 className="font-display text-5xl font-extrabold uppercase leading-none">{me}</h1><p className="text-mute">Your settings</p></div></div>
+      <header className="pt-6 md:pt-12"><Label>Settings</Label><h1 className="serif mt-2 text-[64px] md:text-[88px]">{me}.</h1></header>
+      <div className="mt-6 max-w-sm"><Bib p={me} you /></div>
 
-      <SectionTitle>Your plan</SectionTitle>
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <Section title="Your plan">
         {(Object.keys(LEVELS) as Level[]).map((l) => (
-          <button key={l} onClick={() => setLevel(l)} className={opt(lv === l)} aria-pressed={lv === l}>
-            <div className="font-display text-2xl font-bold uppercase">{l === "lean" ? "Lean" : "Middle"}</div>
-            <div className="font-semibold">{LEVELS[l].n}</div><div className="text-sm text-mute">{LEVELS[l].d}</div>
+          <button key={l} onClick={() => setLevel(l)} aria-pressed={lv === l} className={row(lv === l)}>
+            <div><div className="font-serif text-[28px] leading-tight text-ink">{l === "lean" ? "Lean" : "Middle"} <span className="text-ink3">· {LEVELS[l].n}</span></div><div className="text-[15px]">{LEVELS[l].d}</div></div>{mark(lv === l)}
           </button>
         ))}
-      </div>
+      </Section>
 
-      <SectionTitle>Look</SectionTitle>
-      <div className="flex gap-2">
-        {([["auto", "Auto", Monitor], ["dark", "Dark", Moon], ["light", "Light", Sun]] as const).map(([v, l, I]) => (
-          <button key={v} onClick={() => setTheme(v)} className={`flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl border font-semibold ${theme === v ? "border-sun bg-sun/10" : "border-line bg-card text-mute"}`}><I size={18} />{l}</button>
+      <Section title="Appearance">
+        {([["auto", "Match my device"], ["light", "Paper"], ["dark", "Night"]] as const).map(([v, l]) => (
+          <button key={v} onClick={() => setTheme(v)} aria-pressed={theme === v} className={row(theme === v)}><span className="font-serif text-[24px] text-ink">{l}</span>{mark(theme === v)}</button>
         ))}
-      </div>
+      </Section>
 
-      <SectionTitle>Put it on your phone</SectionTitle>
-      <Card className="space-y-2 text-mute">
-        <p><b className="text-ink">iPhone:</b> open in Safari → Share → <b className="text-ink">Add to Home Screen</b>.</p>
-        <p><b className="text-ink">Android:</b> open in Chrome → ⋮ menu → <b className="text-ink">Add to Home screen</b>.</p>
-        <p className="text-sm">It opens full-screen like an app.</p>
-      </Card>
+      <Section title="On your phone">
+        <dl>
+          <div className="hair grid gap-1 py-3 sm:grid-cols-[160px_1fr]"><dt className="label">iPhone</dt><dd>Open in Safari, tap Share, then <b className="font-medium">Add to Home Screen</b>.</dd></div>
+          <div className="hair grid gap-1 py-3 sm:grid-cols-[160px_1fr]"><dt className="label">Android</dt><dd>Open in Chrome, tap the ⋮ menu, then <b className="font-medium">Add to Home screen</b>.</dd></div>
+        </dl>
+      </Section>
 
-      <SectionTitle>The season</SectionTitle>
-      <div className="space-y-2">{PHASES.map((p) => <Card key={p.n} className="!p-4"><div className="flex items-baseline justify-between"><b className="font-display text-xl uppercase">{p.n}</b><span className="text-sm text-mute">Weeks {p.a}–{p.b}</span></div><p className="text-sm text-mute">{p.f}</p></Card>)}</div>
+      <Section title="The season">
+        {PHASES.map((p) => <div key={p.n} className="hair grid gap-1 py-3 sm:grid-cols-[160px_1fr]"><dt className="label">Wk {p.a}–{p.b} · {p.n}</dt><dd>{p.f}</dd></div>)}
+      </Section>
 
-      <SectionTitle>Coming next</SectionTitle>
-      <Card className="text-mute"><ul className="list-inside list-disc space-y-1"><li>Strava auto-import (Apple Watch and Amazfit through Strava)</li><li>Lifetime journeys, badges and personal bests</li><li>Nightly Claude coach that suggests plan changes</li></ul></Card>
+      <Section title="Coming next">
+        <ol className="font-serif text-[24px] leading-snug">
+          <li className="hair py-2">Strava import, with Apple Watch and Amazfit coming in through Strava.</li>
+          <li className="hair py-2">Lifetime journeys, badges and personal bests.</li>
+          <li className="hair py-2">A nightly Claude coach that suggests changes to the plan.</li>
+        </ol>
+      </Section>
 
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-        {demo && <button onClick={() => { resetDemo(); location.reload(); }} className="min-h-12 flex-1 rounded-2xl border border-line font-semibold">Reset demo data</button>}
-        <button onClick={signOut} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl border border-line font-semibold text-bad"><LogOut size={18} />Sign out</button>
+      <div className="mt-12 flex flex-wrap gap-3">
+        {demo && <button onClick={() => { resetDemo(); location.reload(); }} className={btnSecondary}>Reset demo data</button>}
+        <button onClick={signOut} className={`${btnSecondary} !border-run text-run`}>Sign out</button>
       </div>
     </>
   );

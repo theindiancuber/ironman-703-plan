@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Mail } from "lucide-react";
 import { sb } from "../lib/supabase";
 import { daysToRace } from "../lib/stats";
+import { Label, btnPrimary, btnQuiet } from "../components/ui";
 
 export function Login() {
   const [email, setEmail] = useState("");
@@ -9,49 +9,50 @@ export function Login() {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const clean = email.trim().toLowerCase();
   async function send(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr("");
-    const { error } = await sb.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { emailRedirectTo: location.origin + location.pathname } });
+    const { error } = await sb.auth.signInWithOtp({ email: clean, options: { emailRedirectTo: location.origin + location.pathname } });
     setBusy(false);
-    if (error) setErr(/invite|signups|403/i.test(error.message) ? "This email isn't on the team list." : error.message); else setSent(true);
+    if (error) setErr(/invite|signups|403/i.test(error.message) ? "That email isn't on the team list." : error.message); else setSent(true);
   }
   async function verify(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr("");
-    const { error } = await sb.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: "email" });
+    const { error } = await sb.auth.verifyOtp({ email: clean, token: code.trim(), type: "email" });
     setBusy(false);
-    if (error) setErr("That code didn't work. Check it, or request a new one.");
+    if (error) setErr("That code didn't work. Check it, or ask for a new one.");
   }
-  const inp = "w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-4 text-lg text-white placeholder-white/50 outline-none backdrop-blur focus:border-sun2";
+  const inp = "w-full border-0 border-b border-ink bg-transparent px-0 py-3 text-xl outline-none placeholder:text-ink3 focus:border-signal";
   return (
-    <div className="hero-bg flex min-h-dvh items-center justify-center p-5 text-white">
-      <div className="w-full max-w-sm">
-        <img src="icon.svg" alt="" className="pop mx-auto size-20 rounded-3xl shadow-2xl" />
-        <h1 className="mt-6 text-center font-display text-5xl font-extrabold uppercase leading-none">70.3 Calgary</h1>
-        <p className="mt-2 text-center opacity-80">Training for two · <b>{daysToRace()}</b> days to go</p>
-        {!sent ? (
-          <form onSubmit={send} className="mt-8 space-y-3">
-            <label className="block text-sm font-semibold opacity-85" htmlFor="em">Team email</label>
-            <input id="em" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inp} />
-            <button disabled={busy} className="sun-grad flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl font-display text-xl font-bold uppercase tracking-wide disabled:opacity-60"><Mail size={20} />{busy ? "Sending…" : "Email me a sign-in link"}</button>
-            <p className="text-center text-sm opacity-70">Invite-only. No passwords.</p>
-          </form>
-        ) : (
-          <form onSubmit={verify} className="mt-8 space-y-3">
-            <div className="rounded-2xl bg-white/10 p-4 text-center backdrop-blur">📬 Sent to <b>{email}</b>.<br />Tap the link in the email, <b>or</b> type the 6-digit code here.</div>
-            <input inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} placeholder="123456" className={`${inp} text-center font-display text-3xl tracking-[.4em]`} aria-label="Code from the email" />
-            <button disabled={busy || code.length < 6} className="sun-grad min-h-14 w-full rounded-2xl font-display text-xl font-bold uppercase tracking-wide disabled:opacity-60">{busy ? "Checking…" : "Sign in"}</button>
-            <button type="button" onClick={() => { setSent(false); setCode(""); }} className="block min-h-11 w-full text-sm font-semibold opacity-80">Use a different email</button>
-          </form>
-        )}
-        {err && <p className="mt-3 rounded-xl bg-black/30 p-3 text-center text-sm" role="alert">{err}</p>}
-      </div>
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-10">
+      <Label>IRONMAN 70.3 · Calgary · 25 Jul 2027</Label>
+      <div className="num mt-6 text-[160px]">{daysToRace()}</div>
+      <h1 className="serif mt-2 text-[44px]">days to go.<br /><span className="text-ink3">Sign in to train.</span></h1>
+      {!sent ? (
+        <form onSubmit={send} className="mt-10 space-y-6">
+          <label className="block"><Label className="mb-1">Team email</Label><input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inp} /></label>
+          <button disabled={busy} className={`${btnPrimary} w-full`}>{busy ? "Sending…" : "Email me a sign-in link"}</button>
+          <p className="font-mono text-[11px] uppercase tracking-wider text-ink3">Invite only · no passwords</p>
+        </form>
+      ) : (
+        <form onSubmit={verify} className="mt-10 space-y-6">
+          <p className="font-serif text-2xl leading-snug">Sent to {clean}. Tap the link in the email, or type the six-digit code.</p>
+          <label className="block"><Label className="mb-1">Code</Label><input inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} placeholder="000000" className={`${inp} num !text-[64px] tracking-[.12em]`} /></label>
+          <button disabled={busy || code.length < 6} className={`${btnPrimary} w-full`}>{busy ? "Checking…" : "Sign in"}</button>
+          <button type="button" onClick={() => { setSent(false); setCode(""); }} className={btnQuiet}>Use a different email</button>
+        </form>
+      )}
+      {err && <p className="mt-4 border-l-2 border-run pl-3 text-run" role="alert">{err}</p>}
     </div>
   );
 }
 export function NotInvited({ email, onOut }: { email: string; onOut: () => void }) {
   return (
-    <div className="hero-bg flex min-h-dvh items-center justify-center p-6 text-center text-white">
-      <div className="max-w-sm"><div className="text-6xl">🔒</div><h1 className="mt-4 font-display text-4xl font-extrabold uppercase">Not on the team list</h1><p className="mt-2 opacity-80"><b>{email}</b> isn't invited. Ask Parth to add you.</p><button onClick={onOut} className="mt-6 min-h-12 rounded-2xl bg-white/15 px-6 font-semibold">Sign out</button></div>
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
+      <Label>Access</Label>
+      <h1 className="serif mt-3 text-[56px]">Not on the team list.</h1>
+      <p className="mt-3 text-ink2">{email} isn't invited. Ask Parth to add you.</p>
+      <button onClick={onOut} className="mt-8 self-start rounded-full border border-ink px-5 py-3 font-medium">Sign out</button>
     </div>
   );
 }
