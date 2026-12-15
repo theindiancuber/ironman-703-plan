@@ -15,14 +15,14 @@ export function Shell({ page, children }: { page: string; children: ReactNode })
         <nav className="mt-10 flex flex-col" aria-label="Sections">
           {TABS.map(([id, label]) => (
             <button key={id} onClick={() => go(id)} aria-current={page === id ? "page" : undefined}
-              className={`hair flex min-h-12 items-center justify-between text-left font-mono text-[13px] uppercase tracking-[.08em] ${page === id ? "text-ink" : "text-ink3 hover:text-ink"}`}>
+              className={`hair flex min-h-12 items-center justify-between text-left text-[13px] uppercase tracking-[.08em] ${page === id ? "text-ink" : "text-ink3 hover:text-ink"}`}>
               {label}{page === id && <span className="size-1.5 rounded-full bg-signal" />}
             </button>
           ))}
         </nav>
         <div className="mt-auto startline pt-3">
           <Label>Bib {BIB[me]} · {me}</Label>
-          <div className="mt-2 flex gap-6 font-mono text-[13px] tab"><span><b className="font-medium">{daysToRace()}</b> <span className="text-ink3">days</span></span><span><b className="font-medium">{streak(data, me)}</b> <span className="text-ink3">streak</span></span></div>
+          <div className="mt-2 flex gap-6 text-[13px] tab"><span><b className="font-medium">{daysToRace()}</b> <span className="text-ink3">days</span></span><span><b className="font-medium">{streak(data, me)}</b> <span className="text-ink3">streak</span></span></div>
           {demo && <Label className="mt-4 !text-signal">Demo · fake data</Label>}
         </div>
       </aside>
@@ -36,7 +36,7 @@ export function Shell({ page, children }: { page: string; children: ReactNode })
         <div className="mx-auto flex max-w-lg">
           {TABS.map(([id, label]) => (
             <button key={id} onClick={() => go(id)} aria-current={page === id ? "page" : undefined}
-              className={`relative flex min-h-14 flex-1 items-center justify-center font-mono text-[11px] font-medium uppercase tracking-[.1em] ${page === id ? "text-ink" : "text-ink3"}`}>
+              className={`relative flex min-h-14 flex-1 items-center justify-center text-[11px] font-medium uppercase tracking-[.1em] ${page === id ? "text-ink" : "text-ink3"}`}>
               {page === id && <span className="absolute top-0 h-[2px] w-8 bg-signal" />}{label}
             </button>
           ))}

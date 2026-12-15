@@ -74,7 +74,7 @@ function Form({ target, onClose }: { target: LogTarget; onClose: () => void }) {
             {hasDist && <Field label={metres ? "Distance · m" : "Distance · km"}><input inputMode="decimal" value={dist} onChange={(x) => setDist(x.target.value)} placeholder={metres ? "1100" : "21.5"} className={`${inp} num !text-5xl`} /></Field>}
             <Field label="Time · min"><input inputMode="numeric" value={mins} onChange={(x) => setMins(x.target.value)} placeholder="45" className={`${inp} num !text-5xl`} /></Field>
           </div>
-          {metres && <div className="-mt-3 flex flex-wrap gap-2">{[400, 750, 1000, 1500, 1900].map((v) => <button key={v} onClick={() => setDist(String(v))} className="min-h-9 rounded-full border border-rule px-3 font-mono text-[12px] text-ink2 tab">{v.toLocaleString()} m</button>)}</div>}
+          {metres && <div className="-mt-3 flex flex-wrap gap-2">{[400, 750, 1000, 1500, 1900].map((v) => <button key={v} onClick={() => setDist(String(v))} className="min-h-9 rounded-full border border-rule px-3 text-[12px] text-ink2 tab">{v.toLocaleString()} m</button>)}</div>}
           <Field label={`Effort · ${rpe}/10 · ${EFFORT[rpe]}`}><input type="range" min={1} max={10} value={rpe} onChange={(x) => setRpe(+x.target.value)} className="w-full" aria-label="Effort from 1 to 10" /></Field>
         </>
       )}

@@ -17,7 +17,7 @@ export function Today({ date, onLog }: { date: string; onLog: (t: LogTarget) => 
   return (
     <>
       <Masthead />
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
+      <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-14">
         <Section title={isT ? `Today · ${fmt(date, { weekday: "long", day: "numeric", month: "long" })}` : fmt(date, { weekday: "long", day: "numeric", month: "long" })}
           right={<div className="flex gap-2"><button onClick={() => go("today", { d: addDays(date, -1) })} className={nav} aria-label="Previous day"><ArrowLeft size={16} /></button><button onClick={() => go("today", { d: addDays(date, 1) })} className={nav} aria-label="Next day"><ArrowRight size={16} /></button></div>}>
           {!isT && <button onClick={() => go("today")} className={`${btnQuiet} -mt-2 mb-4`}>Back to today</button>}
@@ -47,7 +47,7 @@ function Masthead() {
         <Label className="hidden sm:block">Ghost Lake · Cochrane · 25.07.27</Label>
       </div>
       <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-1">
-        <div className="num text-[132px] md:text-[200px]">{daysToRace()}</div>
+        <div className="num -ml-[0.05em] text-[132px] md:text-[200px]">{daysToRace()}</div>
         <p className="serif pb-2 text-[34px] md:pb-5 md:text-[52px]">days until<br />Cochrane.</p>
       </div>
       <div className="mt-8"><Profile /></div>
@@ -66,7 +66,7 @@ function ThisWeek() {
         const c = completion(data, p, m, addDays(m, 6));
         return (
           <div key={p} className="hair py-3 first:border-t-0">
-            <div className="flex items-baseline justify-between"><span className="font-medium">{p === me ? "You" : p}</span><span className="font-mono text-[13px] tab">{c.done}/{c.plan || 0} <span className="text-ink3">· {levelOf(data, p)}</span></span></div>
+            <div className="flex items-baseline justify-between"><span className="font-medium">{p === me ? "You" : p}</span><span className="text-[13px] tab">{c.done}/{c.plan || 0} <span className="text-ink3">· {levelOf(data, p)}</span></span></div>
             <div className="mt-2 h-[3px] bg-rule"><div className="h-full" style={{ width: `${c.pct ?? 0}%`, background: p === me ? "var(--signal)" : "var(--ink)" }} /></div>
           </div>
         );

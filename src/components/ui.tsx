@@ -15,7 +15,7 @@ export const Dot = ({ sport, size = 8 }: { sport: Sport; size?: number }) => <sp
 /** Bib number per athlete. */
 export const BIB: Record<Person, string> = { Parth: "703", Stefano: "704" };
 export function Initial({ p, size = 28 }: { p: Person; size?: number }) {
-  return <span className="grid shrink-0 place-items-center rounded-full border border-ink font-mono font-medium" style={{ width: size, height: size, fontSize: size * 0.42 }} aria-hidden>{p[0]}</span>;
+  return <span className="grid shrink-0 place-items-center rounded-full border border-ink font-medium" style={{ width: size, height: size, fontSize: size * 0.42 }} aria-hidden>{p[0]}</span>;
 }
 
 export function Bib({ p, you, children }: { p: Person; you?: boolean; children?: ReactNode }) {
@@ -24,8 +24,8 @@ export function Bib({ p, you, children }: { p: Person; you?: boolean; children?:
     <div className="relative rounded-[14px] border border-rule bg-sheet px-5 pb-4 pt-5">
       <span className={`${hole} left-2.5 top-2.5`} /><span className={`${hole} right-2.5 top-2.5`} /><span className={`${hole} bottom-2.5 left-2.5`} /><span className={`${hole} bottom-2.5 right-2.5`} />
       <div className="flex items-start justify-between"><Label>IRONMAN 70.3 · Calgary 2027</Label><Label className={you ? "!text-signal" : ""}>{you ? "You" : "Teammate"}</Label></div>
-      <div className="num mt-3 text-[88px]">{BIB[p]}</div>
-      <div className="mt-1 font-mono text-sm font-medium uppercase tracking-[.14em]">{p}</div>
+      <div className="num -ml-[0.05em] mt-3 text-[88px]">{BIB[p]}</div>
+      <div className="mt-1 text-sm font-medium uppercase tracking-[.14em]">{p}</div>
       {children}
     </div>
   );
@@ -34,7 +34,7 @@ export function Bib({ p, you, children }: { p: Person; you?: boolean; children?:
 /** The finisher stamp on a logged session. */
 export function Stamp({ text, tone = "good" }: { text: string; tone?: "good" | "ink3" }) {
   return (
-    <span className="stamp inline-grid size-[72px] place-items-center rounded-full border-2 text-center font-mono text-[9px] font-semibold uppercase leading-tight tracking-wider" style={{ color: `var(--${tone})`, borderColor: `var(--${tone})` }}>
+    <span className="stamp inline-grid size-[72px] place-items-center rounded-full border-2 text-center text-[9px] font-semibold uppercase leading-tight tracking-wider" style={{ color: `var(--${tone})`, borderColor: `var(--${tone})` }}>
       <span className="px-1">{text}</span>
     </span>
   );
@@ -92,7 +92,7 @@ export function Toaster() {
   if (!m) return null;
   return (
     <div key={m.k} role="status" className="fade fixed inset-x-4 bottom-20 z-[60] mx-auto max-w-md rounded-[14px] bg-ink px-5 py-4 text-paper md:bottom-8">
-      <div className="serif text-2xl">{m.t}</div>{m.sub && <div className="mt-1 font-mono text-[12px] uppercase tracking-wider opacity-70">{m.sub}</div>}
+      <div className="serif text-2xl">{m.t}</div>{m.sub && <div className="mt-1 text-[12px] uppercase tracking-wider opacity-70">{m.sub}</div>}
     </div>
   );
 }

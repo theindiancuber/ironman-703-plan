@@ -29,7 +29,7 @@ export function Profile({ compact }: { compact?: boolean }) {
       </div>
       {!compact && (
         <div className="mt-2 flex gap-[3px]">
-          {PHASES.map((p) => <div key={p.n} className="hair pt-1.5" style={{ flex: p.b - p.a + 1 }}><span className="label !text-[10px]">{p.n}</span></div>)}
+          {PHASES.map((p) => <div key={p.n} className={`hair pt-1.5 ${p.n === "Taper" ? "text-right" : "overflow-hidden"}`} style={{ flex: p.b - p.a + 1 }}><span className={`label !text-[10px] whitespace-nowrap ${p.b - p.a < 3 && p.n !== "Taper" ? "max-sm:hidden" : ""}`}>{p.n}</span></div>)}
         </div>
       )}
     </div>

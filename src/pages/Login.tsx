@@ -26,13 +26,13 @@ export function Login() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-10">
       <Label>IRONMAN 70.3 · Calgary · 25 Jul 2027</Label>
-      <div className="num mt-6 text-[160px]">{daysToRace()}</div>
+      <div className="num -ml-[0.05em] mt-6 text-[160px]">{daysToRace()}</div>
       <h1 className="serif mt-2 text-[44px]">days to go.<br /><span className="text-ink3">Sign in to train.</span></h1>
       {!sent ? (
         <form onSubmit={send} className="mt-10 space-y-6">
           <label className="block"><Label className="mb-1">Team email</Label><input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inp} /></label>
           <button disabled={busy} className={`${btnPrimary} w-full`}>{busy ? "Sending…" : "Email me a sign-in link"}</button>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-ink3">Invite only · no passwords</p>
+          <p className="text-[11px] uppercase tracking-wider text-ink3">Invite only · no passwords</p>
         </form>
       ) : (
         <form onSubmit={verify} className="mt-10 space-y-6">

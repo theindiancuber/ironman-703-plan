@@ -2,14 +2,28 @@ import { useStore } from "../lib/store";
 import type { Session } from "../lib/plan";
 import { PEOPLE, type Person, type Workout } from "../lib/types";
 import { logFor, sessionState, type SessState } from "../lib/stats";
-import { fmt, hms } from "../lib/dates";
+import { fmt } from "../lib/dates";
 import { Dot, Initial, Label, Stamp, btnPrimary, btnSecondary } from "./ui";
 import type { LogTarget } from "./LogSheet";
 
 export const STATE: Record<SessState, string> = { done: "Done", partial: "Part done", skipped: "Skipped", missed: "Missed", todo: "To do", optional: "Bonus", upcoming: "Upcoming" };
 export const GLYPH: Record<SessState, string> = { done: "✓", partial: "½", skipped: "–", missed: "×", todo: "○", optional: "·", upcoming: "·" };
 export const fmtDist = (w: Pick<Workout, "sport" | "distance_m">) => w.distance_m ? (w.sport === "swim" ? `${Math.round(w.distance_m).toLocaleString()} m` : `${(w.distance_m / 1000).toFixed(1)} km`) : "";
-export const summary = (w: Workout) => w.status === "skipped" ? "Skipped" : [fmtDist(w), w.duration_s ? hms(w.duration_s) : "", w.rpe ? `RPE ${w.rpe}` : ""].filter(Boolean).join(" · ") || "Done";
+/** Numbers as figures: value in ink, unit muted. No mono, no dot separators. */
+export function Metrics({ w, extra = false, className = "" }: { w: Workout; extra?: boolean; className?: string }) {
+  if (w.status === "skipped") return <span className={`text-ink3 ${className}`}>Skipped</span>;
+  const d = w.distance_m ? (w.sport === "swim" ? [Math.round(w.distance_m).toLocaleString(), "m"] : [(w.distance_m / 1000).toFixed(1), "km"]) : null;
+  const t = w.duration_s ? [String(Math.round(w.duration_s / 60)), "min"] : null;
+  const items: [string, string][] = [d, t, w.rpe ? ["RPE", String(w.rpe)] : null, extra && w.avg_hr ? [String(w.avg_hr), "bpm"] : null].filter(Boolean) as [string, string][];
+  return (
+    <span className={`inline-flex flex-wrap justify-end gap-x-4 gap-y-0.5 tab ${className}`}>
+      {items.map(([a, b], i) => b === "m" || b === "km" || b === "min" || b === "bpm"
+        ? <span key={i} className="whitespace-nowrap"><b className="font-medium text-ink">{a}</b> <span className="text-ink3">{b}</span></span>
+        : <span key={i} className="whitespace-nowrap"><span className="text-ink3">{a}</span> <b className="font-medium text-ink">{b}</b></span>)}
+      {!items.length && <span className="text-ink2">Done</span>}
+    </span>
+  );
+}
 const VERB = { swim: "swim", bike: "ride", run: "run", strength: "session", other: "session" } as const;
 
 export function SessionBlock({ date, s, onLog }: { date: string; s: Session; onLog: (t: LogTarget) => void }) {
@@ -27,7 +41,7 @@ export function SessionBlock({ date, s, onLog }: { date: string; s: Session; onL
 
       <dl className="mt-5">
         {s.items.map(([a, b], i) => (
-          <div key={i} className="hair grid gap-1 py-3 sm:grid-cols-[180px_1fr] sm:gap-4">
+          <div key={i} className="hair grid gap-1 py-3 sm:grid-cols-[140px_1fr] sm:gap-4">
             <dt className="label pt-0.5">{a}</dt><dd className="text-[15px]">{b}</dd>
           </div>
         ))}
@@ -54,9 +68,9 @@ function PersonRow({ p, date, s }: { p: Person; date: string; s: Session }) {
       <Initial p={p} />
       <div className="min-w-0 flex-1">
         <div className="font-medium">{p === me ? "You" : p}</div>
-        {w?.notes && <div className="truncate font-serif text-[17px] italic text-ink2">“{w.notes}”</div>}
+        {w?.notes && <div className="line-clamp-2 font-serif text-[17px] italic leading-snug text-ink2">“{w.notes}”</div>}
       </div>
-      <div className="text-right font-mono text-[13px] tab">{w ? <span className={w.status === "done" ? "" : "text-ink2"}>{summary(w)}</span> : <span className={st === "missed" ? "text-run" : "text-ink3"}>{STATE[st]}</span>}</div>
+      <div className="shrink-0 text-right text-[15px]">{w ? <Metrics w={w} /> : <span className={st === "missed" ? "text-run" : "text-ink3"}>{STATE[st]}</span>}</div>
     </div>
   );
 }

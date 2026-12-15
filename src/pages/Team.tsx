@@ -37,7 +37,7 @@ export function Team() {
       <Section title="Together">
         <div className="grid grid-cols-3 gap-4">
           {(["swim", "bike", "run"] as const).map((s) => (
-            <div key={s}><div className="flex items-center gap-2"><Dot sport={s} /><Label>{SPORT[s].label} · km</Label></div><div className="num mt-2 text-[64px] md:text-[96px]">{km(all[s].m)}</div></div>
+            <div key={s}><div className="flex items-center gap-2"><Dot sport={s} /><Label>{SPORT[s].label} · km</Label></div><div className="num -ml-[0.05em] mt-2 text-[64px] md:text-[96px]">{km(all[s].m)}</div></div>
           ))}
         </div>
         <p className="hair mt-6 pt-3 font-serif text-xl italic text-ink2">Lifetime journeys, badges and personal bests arrive in phase 3.</p>
@@ -54,7 +54,7 @@ function Athlete({ p, you }: { p: Person; you: boolean }) {
   return (
     <div>
       <Bib p={p} you={you}>
-        <dl className="mt-5 grid grid-cols-4 gap-2 border-t border-rule pt-3 font-mono text-[12px] tab">
+        <dl className="mt-5 grid grid-cols-4 gap-2 border-t border-rule pt-3 text-[12px] tab">
           {[["Streak", `${streak(data, p)}d`], ["Sessions", String(sessions)], ["Hours", secs ? hms(secs) : "0"], ["Plan", season.pct != null ? `${season.pct}%` : "–"]].map(([k, v]) => <div key={k}><dt className="label !text-[10px]">{k}</dt><dd className="mt-1 text-[15px] font-medium">{v}</dd></div>)}
         </dl>
         <Label className="mt-4">{levelOf(data, p) === "lean" ? "Lean · 6 a week" : "Middle · 7 a week"}</Label>
@@ -64,7 +64,7 @@ function Athlete({ p, you }: { p: Person; you: boolean }) {
           const mk = nextMark(s, t[s].m)!;
           return (
             <div key={s}>
-              <div className="flex justify-between gap-3 font-mono text-[12px] tab"><span className="flex items-center gap-2"><Dot sport={s} size={6} />{s === "swim" ? `${Math.round(t[s].m).toLocaleString()} m` : `${km(t[s].m)} km`}</span><span className="truncate text-ink2">{mk.pct}% of {mk.name}</span></div>
+              <div className="flex justify-between gap-3 text-[12px] tab"><span className="flex items-center gap-2"><Dot sport={s} size={6} />{s === "swim" ? `${Math.round(t[s].m).toLocaleString()} m` : `${km(t[s].m)} km`}</span><span className="truncate text-ink2">{mk.pct}% of {mk.name}</span></div>
               <div className="mt-1.5 h-[3px] bg-rule"><div className="h-full" style={{ width: `${mk.pct}%`, background: `var(--${s})` }} /></div>
             </div>
           );

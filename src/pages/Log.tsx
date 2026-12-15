@@ -3,7 +3,7 @@ import { useStore } from "../lib/store";
 import { fmt, today } from "../lib/dates";
 import { day, type Sport } from "../lib/plan";
 import { Dot, Label, btnPrimary } from "../components/ui";
-import { summary } from "../components/SessionCard";
+import { Metrics } from "../components/SessionCard";
 import { PEOPLE, type Person } from "../lib/types";
 import { SPORT } from "../lib/fun";
 import type { LogTarget } from "../components/LogSheet";
@@ -17,7 +17,7 @@ export function Log({ onLog }: { onLog: (t: LogTarget) => void }) {
     .sort((a, b) => (b.date + (b.created_at ?? "")).localeCompare(a.date + (a.created_at ?? "")));
   const groups = new Map<string, typeof list>();
   list.forEach((w) => groups.set(w.date, [...(groups.get(w.date) ?? []), w]));
-  const chip = (on: boolean) => `min-h-9 rounded-full border px-3.5 font-mono text-[11px] uppercase tracking-wider ${on ? "border-ink bg-ink text-paper" : "border-rule text-ink2 hover:border-ink"}`;
+  const chip = (on: boolean) => `min-h-9 rounded-full border px-3.5 text-[11px] uppercase tracking-wider ${on ? "border-ink bg-ink text-paper" : "border-rule text-ink2 hover:border-ink"}`;
   return (
     <>
       <header className="flex flex-wrap items-end justify-between gap-4 pt-6 md:pt-12">
@@ -40,13 +40,16 @@ export function Log({ onLog }: { onLog: (t: LogTarget) => void }) {
               const planned = w.planned_sid ? day(w.date).ss.find((s) => s.sid === w.planned_sid) : null, own = w.person === me;
               return (
                 <button key={w.id} disabled={!own} onClick={() => onLog({ date: w.date, session: planned ?? undefined, existing: w })}
-                  className={`hair grid w-full grid-cols-[1fr_auto] gap-x-4 gap-y-1 py-3 text-left md:grid-cols-[140px_1fr_auto] ${own ? "hover:bg-sheet" : "cursor-default"}`}>
-                  <div className="flex items-center gap-2 font-medium md:order-none"><Dot sport={w.sport} />{w.person === me ? "You" : w.person}</div>
-                  <div className="order-3 col-span-2 min-w-0 md:order-none md:col-span-1">
-                    <span className="font-serif text-[22px] leading-tight">{planned?.t ?? `Extra ${SPORT[w.sport].label.toLowerCase()}`}</span>
-                    {w.notes && <span className="ml-2 font-serif text-[17px] italic text-ink2">“{w.notes}”</span>}
+                  className={`hair block w-full py-4 text-left ${own ? "hover:bg-sheet" : "cursor-default"}`}>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <div className="flex items-baseline gap-2 font-medium"><Dot sport={w.sport} />{w.person === me ? "You" : w.person}</div>
+                    <Metrics w={w} extra className="text-[15px]" />
                   </div>
-                  <div className="text-right font-mono text-[12px] tab text-ink2">{summary(w)}{w.feel ? ` · ${FEEL[w.feel]}` : ""}{w.avg_hr ? ` · ${w.avg_hr} bpm` : ""}{w.source === "strava" ? " · Strava" : ""}</div>
+                  <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-4 pl-4">
+                    <span className="font-serif text-[26px] leading-tight">{planned?.t ?? `Extra ${SPORT[w.sport].label.toLowerCase()}`}</span>
+                    <span className="label !tracking-[.06em]">{[w.feel ? `Felt ${FEEL[w.feel].toLowerCase()}` : "", w.source === "strava" ? "From Strava" : ""].filter(Boolean).join(" · ")}</span>
+                  </div>
+                  {w.notes && <p className="mt-1 max-w-[60ch] pl-4 font-serif text-[19px] italic leading-snug text-ink2">“{w.notes}”</p>}
                 </button>
               );
             })}

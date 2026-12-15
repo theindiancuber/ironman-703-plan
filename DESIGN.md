@@ -13,7 +13,7 @@ In one line: a race bib pinned to a paper training diary, read through a bike co
 3. **Rules, not cards.** Sections are separated by 1px hairlines and whitespace. Cards
    are only for things you can tap. No shadows anywhere.
 4. **Sentences, not labels.** Headlines are short sentences in serif with a full stop:
-   "Endurance swim, 900 m." Labels and units are mono capitals.
+   "Endurance swim, 900 m." Labels are small spaced capitals.
 5. **Signal orange is scarce.** It marks only the primary action and *today / now*. Never a
    background band, never decoration.
 
@@ -41,8 +41,16 @@ Sport colours never fill buttons or bands. They appear as dots, bars and thin ke
 - **Headlines:** Instrument Serif 400 (never bold), line-height 1.05, tracking -0.01em.
   Sentence case with a full stop.
 - **Body:** Geist Variable 400/500, 16px, line-height 1.5. Weight 600 only for names.
-- **Labels and data:** Geist Mono 500, 11–12px, CAPS, tracking +0.08em. Numbers in tables use
-  `tabular-nums`.
+- **Labels:** Geist 500, 11.5px, CAPS, tracking +0.1em. No monospace anywhere: it reads as
+  code, not sport.
+- **Data:** Geist with `tabular-nums`. The value is `ink` weight 500, the unit is `ink-3`
+  ("16.1 km  47 min  RPE 5"). Spacing separates items, not dots.
+
+## Alignment
+- One left edge per column. Big numerals get -0.05em so the ink lines up with the text above.
+- Rows stack (who and figures on one line, title below, note below) rather than squeeze into
+  columns. Figures sit flush right.
+- Two columns only from 1280px. Below that, everything is one column.
 
 ## Shape and space
 - Radius: pill (999px) for buttons and chips; 14px for tappable rows and sheets; 0 for bands.
@@ -52,10 +60,10 @@ Sport colours never fill buttons or bands. They appear as dots, bars and thin ke
 ## Components
 - **Primary button:** `signal` pill, white text, 52px tall, sentence-case label. One per view.
 - **Secondary button:** transparent, 1px `ink` border, pill.
-- **Row:** full-width, hairline above, mono label left, value right, 56px minimum.
-- **Bib:** `sheet` card with four punched corner dots, giant numeral, name in mono caps.
+- **Row:** full-width, hairline above, caps label left, value right, 56px minimum.
+- **Bib:** `sheet` card with four punched corner dots, giant numeral, name in spaced caps.
 - **Scale input:** five equal segments labelled with words, not emoji.
-- **Finish stamp:** a circular mono stamp ("DONE · 20 JAN") rotated −8°, in `good`. It shows on a logged session.
+- **Finish stamp:** a circular small-caps stamp ("DONE · 20 JAN") rotated −8°, in `good`. It shows on a logged session.
 
 ## Motion
 Short and mechanical: 160ms ease-out on state changes; the stamp lands with a 220ms scale from 1.4 to 1.

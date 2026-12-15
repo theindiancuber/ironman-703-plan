@@ -21,7 +21,7 @@ export function CheckinCard({ date }: { date: string }) {
   return (
     <div className="space-y-4">
       {Q.map(({ k, q, w }) => <div key={k}><Label className="mb-1.5">{q}</Label><Scale label={q} value={c?.[k]} onChange={(v) => set(k, v)} words={w} /></div>)}
-      <p className="font-mono text-[11px] uppercase tracking-wider text-ink3">{done ? "Saved for today" : "Ten seconds. Once a day."}</p>
+      <p className="text-[11px] uppercase tracking-wider text-ink3">{done ? "Saved for today" : "Ten seconds. Once a day."}</p>
     </div>
   );
 }

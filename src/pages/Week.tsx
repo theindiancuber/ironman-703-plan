@@ -37,8 +37,8 @@ export function Week({ monday }: { monday: string }) {
             return (
               <div key={p} className="hair py-4 first:border-t-0 sm:border-t-0">
                 <div className="flex items-baseline justify-between"><span className="font-medium">{p === me ? "You" : p}</span><Label>{c.done} of {c.plan || 0} sessions</Label></div>
-                <div className="num mt-2 text-[72px]">{c.pct ?? 0}<span className="text-[40px]">%</span></div>
-                <div className="mt-3 grid grid-cols-3 font-mono text-[13px] tab">
+                <div className="num -ml-[0.05em] mt-2 text-[72px]">{c.pct ?? 0}<span className="text-[40px]">%</span></div>
+                <div className="mt-3 grid grid-cols-3 text-[13px] tab">
                   {(["swim", "bike", "run"] as Sport[]).map((s) => <div key={s} className="flex items-center gap-1.5"><Dot sport={s} size={6} />{s === "swim" ? `${Math.round(sum(s))} m` : `${km(sum(s))} km`}</div>)}
                 </div>
               </div>
@@ -55,7 +55,7 @@ export function Week({ monday }: { monday: string }) {
               {isT && <span className="absolute -left-3 top-3 bottom-3 w-[2px] bg-signal md:-left-5" />}
               <div><Label className={isT ? "!text-signal" : ""}>{fmt(d, { weekday: "short" })}</Label><div className="num text-[34px]">{fmt(d, { day: "numeric" })}</div></div>
               <div className="min-w-0">
-                {s ? <><div className="flex items-center gap-2"><Dot sport={s.sport} /><span className="truncate font-serif text-[24px] leading-tight">{s.t}</span></div><div className="font-mono text-[12px] text-ink2">{s.h}</div></>
+                {s ? <><div className="flex items-center gap-2"><Dot sport={s.sport} /><span className="truncate font-serif text-[24px] leading-tight">{s.t}</span></div><div className="text-[12px] text-ink2">{s.h}</div></>
                    : <span className="font-serif text-[24px] italic text-ink3">{dd.free ? dd.free.split(":")[0] : "Rest"}</span>}
               </div>
               <div className="flex gap-4">
@@ -63,13 +63,13 @@ export function Week({ monday }: { monday: string }) {
                   if (!s || s.race) return <span key={p} className="w-14" />;
                   const st = sessionState(data, p, d, s);
                   const col = st === "done" ? "var(--good)" : st === "missed" ? "var(--run)" : st === "partial" ? "var(--ink)" : "var(--ink3)";
-                  return <span key={p} title={`${p}: ${STATE[st]}`} className="w-14 text-center font-mono text-lg" style={{ color: col }}>{GLYPH[st]}</span>;
+                  return <span key={p} title={`${p}: ${STATE[st]}`} className="w-14 text-center text-lg" style={{ color: col }}>{GLYPH[st]}</span>;
                 })}
               </div>
             </button>
           );
         })}
-        <p className="hair pt-3 font-mono text-[11px] uppercase tracking-wider text-ink3">✓ done · ½ part · × missed · – skipped · ○ to do</p>
+        <p className="hair pt-3 text-[11px] uppercase tracking-wider text-ink3">✓ done · ½ part · × missed · – skipped · ○ to do</p>
       </Section>
     </>
   );
