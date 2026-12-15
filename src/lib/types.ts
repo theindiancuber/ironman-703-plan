@@ -1,0 +1,22 @@
+import type { Level, Sport } from "./plan";
+export const PEOPLE = ["Parth", "Stefano"] as const;
+export type Person = (typeof PEOPLE)[number];
+export type Status = "done" | "partial" | "skipped";
+export type Workout = {
+  id: string; person: Person; date: string; sport: Sport; planned_sid: string | null;
+  status: Status; distance_m: number | null; duration_s: number | null;
+  rpe: number | null; feel: number | null; notes: string | null;
+  source: "manual" | "strava" | "health"; avg_hr?: number | null; created_at?: string;
+};
+export type Checkin = { person: Person; date: string; sleep: number | null; energy: number | null; soreness: number | null; mood: number | null; note: string | null };
+export type Settings = { person: Person; level: Level };
+export type Data = { workouts: Workout[]; checkins: Checkin[]; settings: Settings[] };
+export type NewWorkout = Omit<Workout, "id" | "person" | "source"> & { id?: string };
+export interface Backend {
+  load(): Promise<Data>;
+  saveWorkout(w: NewWorkout): Promise<void>;
+  deleteWorkout(id: string): Promise<void>;
+  saveCheckin(c: Omit<Checkin, "person">): Promise<void>;
+  saveLevel(level: Level): Promise<void>;
+  subscribe(onChange: () => void): () => void;
+}

@@ -1,12 +1,24 @@
 # ironman-703-plan
 
-Shared training plan for IRONMAN 70.3 Calgary (Sun Jul 25, 2027), for two people.
-Each person ticks off their own sessions; both can see each other's progress.
+Shared training app for IRONMAN 70.3 Calgary (Sun Jul 25, 2027), for two people.
+Sign in with an emailed link or code; only invited emails can see anything.
 
-- `index.html`: the whole site (served by GitHub Pages).
-- `setup.sql`: one-time Supabase database setup.
+## Run it locally
+```bash
+npm install
+npm run dev
+```
+Add `?demo` to the URL for fake data with no login.
 
-Logs are stored in Supabase. The publishable key in `index.html` is meant to be public:
-the tables have row level security with no policies, and the only way in is through two
-functions that check a team code. The team code is not in this repo: it is only in the
-shared link (`?team=...`).
+## How it's built
+- `src/`: React + Vite + Tailwind app. `src/lib/plan.ts` is the training plan.
+- `supabase/migrations/`: database setup (login allowlist, workouts, check-ins). Applied in Supabase.
+- `.github/workflows/deploy.yml`: builds and deploys to GitHub Pages on every push to `main`.
+- `archive/`: the original one-file site.
+
+## Who can sign in
+Emails live only in the database (table `public.members`), never in this repo.
+To add someone, run in Supabase > SQL Editor:
+```sql
+insert into public.members (email, person) values ('their@email.com', 'Stefano');
+```
