@@ -11,7 +11,7 @@ export type Session = {
 export type Day = { pre?: boolean; post?: boolean; w: number; dow: number; ph: string; flex: boolean; ss: Session[]; free: string };
 
 export const START = "2026-12-14", RACE = "2027-07-25", WEEKS = 32;
-export const TRACK_FROM = "2026-12-15"; // stats and "missed" start here
+export const TRACK_FROM = "2026-12-14"; // day 1: stats and "missed" start here
 export const LIGHT = new Set([8, 12, 16, 20, 24, 28]);
 export const PHASES = [
   { n: "Restart", a: 1, b: 3, f: "Short and easy. Weeks 2 and 3 are the holidays: the minimum version counts and nothing is a fail." },
