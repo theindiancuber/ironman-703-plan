@@ -7,6 +7,7 @@ export function Login() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState("");
+  const [useCode, setUseCode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const clean = email.trim().toLowerCase();
@@ -36,9 +37,11 @@ export function Login() {
         </form>
       ) : (
         <form onSubmit={verify} className="mt-10 space-y-6">
-          <p className="font-serif text-2xl leading-snug">Sent to {clean}. Tap the link in the email, or type the six-digit code.</p>
-          <label className="block"><Label className="mb-1">Code</Label><input inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} placeholder="000000" className={`${inp} num !text-[64px] tracking-[.12em]`} /></label>
-          <button disabled={busy || code.length < 6} className={`${btnPrimary} w-full`}>{busy ? "Checking…" : "Sign in"}</button>
+          <p className="font-serif text-2xl leading-snug">Sent to {clean}. Open the email on this device and tap the link.</p>
+          <p className="text-[15px] text-ink2">Not there after a minute? Check spam. You stay signed in on this device afterwards.</p>
+          {!useCode ? <button type="button" onClick={() => setUseCode(true)} className={btnQuiet}>I have a code instead</button> : <>
+          <label className="block"><Label className="mb-1">Code</Label><input inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} placeholder="00000000" className={`${inp} num !text-[64px] tracking-[.12em]`} /></label>
+          <button disabled={busy || code.length < 6} className={`${btnPrimary} w-full`}>{busy ? "Checking…" : "Sign in"}</button></>}
           <button type="button" onClick={() => { setSent(false); setCode(""); }} className={btnQuiet}>Use a different email</button>
         </form>
       )}
