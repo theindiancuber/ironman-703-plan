@@ -5,6 +5,7 @@
   garmin703 fit    [--weeks 2]  write .fit workout files to copy onto the watch by USB
   garmin703 pull   [--days 7]   download activities, sleep, HRV, readiness; compare to plan
   garmin703 read-fit FOLDER     summarise activity .fit files copied off the watch
+  garmin703 sync   [--days 7]   send Garmin activities to the website, ticking off planned sessions
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ import getpass
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -176,6 +178,60 @@ def report(plan: dict, days: dict) -> None:
         print(f"\n{hits} of {total} planned sessions have a matching Garmin activity.")
 
 
+SITE_URL = "https://cjuligwzksalxggugdew.supabase.co"
+SITE_KEY = "sb_publishable_0e3ijtb2L7diJ0v0r_fRnw_r6H6iQ-5"  # publishable, same as the site's
+
+
+def site_rows(plan: dict, acts: list[dict]) -> list[dict]:
+    """Garmin activities -> website workout rows, matched to the plan by date and sport."""
+    planned = {d["date"]: d["sessions"] for d in plan["days"]}
+    used: set[tuple[str, str]] = set()
+    rows = []
+    for a in sorted(acts, key=lambda a: a.get("startTimeLocal", "")):
+        date = a.get("startTimeLocal", "")[:10]
+        sport = sport_of(_get(a, "activityType", "typeKey") or "")
+        if sport == "other" or not date:
+            continue
+        sid = next((s["sid"] for s in planned.get(date, []) if s["sport"] == sport and (date, s["sid"]) not in used), None)
+        if sid:
+            used.add((date, sid))
+        num = lambda k: round(a[k]) if a.get(k) is not None else None
+        rows.append({
+            "external_id": str(a["activityId"]), "date": date, "sport": sport, "planned_sid": sid,
+            "distance_m": num("distance") or None, "duration_s": num("duration"),
+            "avg_hr": num("averageHR"), "max_hr": num("maxHR"), "elevation_m": num("elevationGain"),
+            "notes": a.get("activityName") or None,
+        })
+    return rows
+
+
+def cmd_sync(args) -> None:
+    load_dotenv(HERE / ".env")
+    key = os.getenv("SITE_IMPORT_KEY")
+    if not key:
+        raise SystemExit("Add SITE_IMPORT_KEY to tools/garmin/.env first (see README).")
+    end = dt.date.today()
+    start = end - dt.timedelta(days=args.days - 1)
+    acts = client().get_activities_by_date(start.isoformat(), end.isoformat())
+    rows = site_rows(load_plan(args.plan), acts)
+    if not rows:
+        print("No Garmin activities in that window.")
+        return
+    req = urllib.request.Request(
+        f"{SITE_URL}/rest/v1/rpc/import_workouts",
+        data=json.dumps({"p_key": key, "p_rows": rows}).encode(),
+        headers={"apikey": SITE_KEY, "Authorization": f"Bearer {SITE_KEY}", "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            n = json.load(r)
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"Website said no: {e.code} {e.read().decode()[:300]}")
+    for x in rows:
+        print(f"  {x['date']}  {x['sport']:<8} {round((x['duration_s'] or 0) / 60):>4} min  {'-> ' + x['planned_sid'] if x['planned_sid'] else '(extra)'}")
+    print(f"Sent {n} activities to the website.")
+
+
 def cmd_read_fit(args) -> None:
     from garmin_fit_sdk import Decoder, Stream
 
@@ -208,6 +264,10 @@ def main(argv: list[str] | None = None) -> None:
     c.add_argument("--days", type=int, default=7)
     c.add_argument("--plan")
     c.set_defaults(fn=cmd_pull)
+    c = sub.add_parser("sync")
+    c.add_argument("--days", type=int, default=7)
+    c.add_argument("--plan")
+    c.set_defaults(fn=cmd_sync)
     c = sub.add_parser("read-fit")
     c.add_argument("folder")
     c.add_argument("--last", type=int, default=20)

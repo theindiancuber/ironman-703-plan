@@ -19,7 +19,18 @@ The login token is saved in `~/.garminconnect`, so the password is only needed o
 | `uv run garmin703 push --weeks 2` | Loads the next 2 weeks into Garmin Connect and its calendar. The watch gets them on the next phone sync. Re-running replaces them. |
 | `uv run garmin703 fit --weeks 2` | Writes `.fit` workout files to `fit-out/`. Copy them to `GARMIN/NewFiles` on the watch with OpenMTP (USB). |
 | `uv run garmin703 pull --days 7` | Downloads activities, sleep, HRV and Training Readiness, and compares them to the plan. |
+| `uv run garmin703 sync --days 7` | Sends your Garmin activities to the website. Each one ticks off the planned session for that day and sport, shown as "From Garmin". Re-running updates them, never duplicates. |
 | `uv run garmin703 read-fit FOLDER` | Summarises activity `.fit` files copied off the watch (`GARMIN/Activity`). |
+
+## Website import key (for `sync`)
+`sync` signs uploads with a private key, so nobody else can post workouts as you.
+The key goes in `.env` as `SITE_IMPORT_KEY`; the database stores only its SHA-256 hash
+(`public.import_keys`, see `supabase/migrations/2026-12-19_garmin-import.sql`).
+```bash
+KEY=$(openssl rand -hex 24) && echo "SITE_IMPORT_KEY=$KEY" >> .env && printf %s "$KEY" | shasum -a 256 | cut -d' ' -f1
+```
+Then run in Supabase > SQL Editor, with the hash it printed:
+`insert into public.import_keys (person, key_hash) values ('Parth', '<hash>');`
 
 Add `--pool 50` to `push` or `fit` for a 50 m pool.
 
