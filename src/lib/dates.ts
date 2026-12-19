@@ -1,8 +1,9 @@
 export const pad = (n: number) => String(n).padStart(2, "0");
 export const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 // ?today=YYYY-MM-DD overrides the date (demo + testing only).
-const qs = new URLSearchParams(location.search);
-const isDemo = import.meta.env.VITE_DEMO === "1" || qs.has("demo");
+// Guarded so the plan can also be loaded at build time (vite.config.ts), where there's no browser.
+const qs = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
+const isDemo = import.meta.env?.VITE_DEMO === "1" || qs.has("demo");
 // The demo pretends it's mid-January so there's some history to look at.
 const forced = qs.get("today") ?? (isDemo ? "2027-01-20" : null);
 export const today = () => (forced && /^\d{4}-\d\d-\d\d$/.test(forced) ? forced : ymd(new Date()));

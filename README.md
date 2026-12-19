@@ -14,6 +14,7 @@ Add `?demo` to the URL for fake data with no login.
 - `src/`: React + Vite + Tailwind app. `src/lib/plan.ts` is the training plan.
 - `supabase/migrations/`: database setup (login allowlist, workouts, check-ins). Applied in Supabase.
 - `.github/workflows/deploy.yml`: builds and deploys to GitHub Pages on every push to `main`.
+- `tools/garmin/`: puts the plan on a Garmin watch and pulls training data back. See its README.
 - `archive/`: the original one-file site.
 
 ## Who can sign in
