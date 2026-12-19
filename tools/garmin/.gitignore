@@ -1,0 +1,6 @@
+.env
+.venv/
+data/
+fit-out/
+__pycache__/
+!.env.example

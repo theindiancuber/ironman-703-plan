@@ -47,7 +47,7 @@ export function Log({ onLog }: { onLog: (t: LogTarget) => void }) {
                   </div>
                   <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-4 pl-4">
                     <span className="font-serif text-[26px] leading-tight">{planned?.t ?? `Extra ${SPORT[w.sport].label.toLowerCase()}`}</span>
-                    <span className="label !tracking-[.06em]">{[w.feel ? `Felt ${FEEL[w.feel].toLowerCase()}` : "", w.source === "strava" ? "From Strava" : ""].filter(Boolean).join(" · ")}</span>
+                    <span className="label !tracking-[.06em]">{[w.feel ? `Felt ${FEEL[w.feel].toLowerCase()}` : "", w.source === "strava" ? "From Strava" : w.source === "garmin" ? "From Garmin" : ""].filter(Boolean).join(" · ")}</span>
                   </div>
                   {w.notes && <p className="mt-1 max-w-[60ch] pl-4 font-serif text-[19px] italic leading-snug text-ink2">“{w.notes}”</p>}
                 </button>

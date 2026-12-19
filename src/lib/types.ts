@@ -6,7 +6,7 @@ export type Workout = {
   id: string; person: Person; date: string; sport: Sport; planned_sid: string | null;
   status: Status; distance_m: number | null; duration_s: number | null;
   rpe: number | null; feel: number | null; notes: string | null;
-  source: "manual" | "strava" | "health"; avg_hr?: number | null; created_at?: string;
+  source: "manual" | "strava" | "health" | "garmin"; avg_hr?: number | null; created_at?: string;
 };
 export type Checkin = { person: Person; date: string; sleep: number | null; energy: number | null; soreness: number | null; mood: number | null; note: string | null };
 export type Settings = { person: Person; level: Level };
