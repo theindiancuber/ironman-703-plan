@@ -16,6 +16,7 @@ Add `?demo` to the URL for fake data with no login.
 - `.github/workflows/deploy.yml`: builds and deploys to GitHub Pages on every push to `main`.
 - `tools/garmin/`: puts the plan on a Garmin watch and pulls training data back. See its README.
 - `archive/`: the original one-file site.
+- `public/widget.js`: the iPhone Home Screen widget (Scriptable). Each person copies a short loader from Settings > Home Screen widget; it downloads this file every run, so edits here reach the widget on their own. It reads `plan.json` and `widget_summary` (see `supabase/migrations/2026-12-28_widget.sql`).
 
 ## Who can sign in
 Emails live only in the database (table `public.members`), never in this repo.

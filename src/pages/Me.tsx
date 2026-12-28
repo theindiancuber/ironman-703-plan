@@ -4,6 +4,7 @@ import { LEVELS, PHASES, type Level } from "../lib/plan";
 import { levelOf } from "../lib/stats";
 import { Bib, Label, Section, btnSecondary, toast } from "../components/ui";
 import { resetDemo } from "../lib/demo";
+import { WidgetSetup } from "../components/WidgetSetup";
 
 type Theme = "auto" | "dark" | "light";
 export const applyTheme = (t: Theme) => {
@@ -45,6 +46,10 @@ export function Me() {
           <div className="hair grid gap-1 py-3 sm:grid-cols-[160px_1fr]"><dt className="label">iPhone</dt><dd>Open in Safari, tap Share, then <b className="font-medium">Add to Home Screen</b>.</dd></div>
           <div className="hair grid gap-1 py-3 sm:grid-cols-[160px_1fr]"><dt className="label">Android</dt><dd>Open in Chrome, tap the ⋮ menu, then <b className="font-medium">Add to Home screen</b>.</dd></div>
         </dl>
+      </Section>
+
+      <Section title="Home Screen widget">
+        <WidgetSetup demo={demo} />
       </Section>
 
       <Section title="The season">
