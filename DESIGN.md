@@ -30,11 +30,12 @@ Take the feeling of that era, never a brand: no borrowed names, logos, slogans o
 - Two people are mirrored about the centre line. No side panels, no second column.
 
 ## The device (`src/components/Band.tsx`)
-A dark glossy capsule that looks the same in Paper and Night, so the lights are always bright on black.
+A glossy capsule. **Night:** black, with a ruby-to-gold number and lights that run red, yellow, green.
+**Paper:** white plastic, with a green number and green lights, deep to bright.
 - 4 round lights per required session: 24 on Lean, 28 on Middle. Done lights 4, part done lights 2.
-- Lights fill from the left, red to yellow to green by position. Percentage = lit lights ÷ all lights.
+- Lights fill from the left and change colour by position. Percentage = lit lights ÷ all lights.
 - Holiday week: anything logged lights all 4.
-- The dot-matrix number is lit ruby to gold and turns green only at 100%.
+- In Night the number turns green only at 100%. In Paper it is always green.
 - Each row says "2 of 6" in words. One screen reader label for the whole device.
 
 ## Colour
@@ -47,7 +48,7 @@ A dark glossy capsule that looks the same in Paper and Night, so the lights are 
 | `rule` | `#CCD1D7` | `#23272D` | hairlines and pill edges |
 | `unlit` | `#D3D7DC` | `#1D2025` | day marks that are off |
 | `iri` | ruby `#FF2A6D` → orange `#FF5A1F` → gold `#FFB703` → `#FFE66D` | same | the lens gradient: the main button, the current tab, the number. Text on it is `#0B0C0E` |
-| device lights | `#FF3B30` → `#FFD60A` → `#34E36E` | same | progress, only inside the device |
+| device lights | `#0A7032` → `#0E8A3E` → `#109447` on white | `#FF3B30` → `#FFD60A` → `#34E36E` on black | progress, only inside the device |
 
 Colour appears in three places only: the device, the main button, and the marker for where you are.
 Sports are an icon and a word. Missed is simply dark.

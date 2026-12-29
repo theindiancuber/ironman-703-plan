@@ -35,12 +35,21 @@ button { cursor: pointer; }
   .hair { border-top: 1px solid var(--rule); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  /* The device: a glossy dark capsule that holds the lights, in both themes, like a band on a wrist. */
+  /* The device: a glossy capsule that holds the lights, like a band on a wrist.
+     Paper: white plastic with green lights. Night: black with lights from red through yellow to green. */
   .device {
+    --ink: #0B0C0E; --ink2: #4C545E; --unlit: #D3D8DE; --miss: #7B838E; --rule: #CCD1D7;
+    --p0: #0A7032; --p1: #0E8A3E; --p2: #109447; /* lights: deep to bright green, by position */
+    --i0: #0A7032; --i1: #0C803A; --i2: #0E8A3E; --i3: #109447; /* the number */
+    color: var(--ink); border-radius: 40px; border: 1px solid #CCD1D7;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F4F5F8 55%, #E7EAEE 100%);
+    box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(0, 0, 0, .06), 0 20px 40px -26px rgba(20, 30, 50, .45);
+  }
+  :root[data-theme="dark"] .device {
     --ink: #F4F6F8; --ink2: #9AA3AD; --unlit: #23272D; --miss: #5F6771; --rule: #2A2E34;
     --p0: #FF3B30; --p1: #FFD60A; --p2: #34E36E; /* lights: red, yellow, green, by position */
     --i0: #FF2A6D; --i1: #FF5A1F; --i2: #FFB703; --i3: #FFE66D; /* the number: ruby to gold */
-    color: var(--ink); border-radius: 40px; border: 1px solid #2A2E34;
+    border-color: #2A2E34;
     background: linear-gradient(180deg, #171A1F 0%, #0A0B0D 55%, #060708 100%);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -1px 0 rgba(0, 0, 0, .7), 0 18px 40px -24px rgba(0, 0, 0, .55);
   }
