@@ -30,19 +30,19 @@ export function CalendarSetup({ demo }: { demo: boolean }) {
     catch { toast("Couldn't copy.", "Press and hold the link below, then Copy."); }
   }
   return (
-    <div className="hair py-4">
+    <div className="py-1">
       <p className="text-[15px] text-ink2">Your sessions in your own calendar, with your adjustments. Google Calendar checks the link a few times a day, so changes show up by themselves.</p>
       <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
         {DAYS.map(([k, n]) => (
           <label key={k} className="block"><span className="label block">{n}</span>
-            <input type="time" value={times[k] ?? ""} onChange={(e) => saveTime(k, e.target.value)} className="w-full border-0 border-b border-rule bg-transparent py-2 text-[17px] outline-none focus:border-signal" /></label>
+            <input type="time" value={times[k] ?? ""} onChange={(e) => saveTime(k, e.target.value)} className="w-full border-0 border-b border-ink2 min-h-11 bg-transparent py-2 text-[17px] outline-none focus:border-ink focus:border-b-2" /></label>
         ))}
       </div>
       <ol className="mt-5 list-decimal space-y-1 pl-5 text-[15px] text-ink2">
         <li>Tap <b className="font-medium text-ink">Make my calendar link</b>, then <b className="font-medium text-ink">Copy</b>.</li>
         <li>On a computer, open Google Calendar. Next to <b className="font-medium text-ink">Other calendars</b>, tap +, then <b className="font-medium text-ink">From URL</b>, paste, and tap Add calendar.</li>
       </ol>
-      <p className="mt-2 text-[13px] text-ink3">Keep the link private: anyone with it can see your sessions. Making a new one stops the old one.</p>
+      <p className="mt-2 text-[13px] text-ink2">Keep the link private: anyone with it can see your sessions. Making a new one stops the old one.</p>
       <div className="mt-4 flex flex-wrap gap-3">
         {!link && <button onClick={make} disabled={busy} className={btnPrimary}>{busy ? "Making it…" : "Make my calendar link"}</button>}
         {link && <button onClick={copy} className={btnPrimary}>Copy</button>}

@@ -4,7 +4,7 @@ import { sb, supabaseBackend } from "./lib/supabase";
 import { demoBackend } from "./lib/demo";
 import { StoreProvider } from "./lib/store";
 import { useRoute } from "./lib/router";
-import { mondayOf, today } from "./lib/dates";
+import { isDate, mondayOf, today } from "./lib/dates";
 import type { Person } from "./lib/types";
 import { Shell } from "./components/Shell";
 import { Toaster } from "./components/ui";
@@ -52,7 +52,8 @@ function Pages() {
   const { page, q } = useRoute();
   const [target, setTarget] = useState<LogTarget | null>(null);
   const close = useCallback(() => setTarget(null), []);
-  const d = q.get("d") ?? today(), m = q.get("m") ?? mondayOf(today());
+  const qd = q.get("d"), qm = q.get("m");
+  const d = isDate(qd) ? qd : today(), m = mondayOf(isDate(qm) ? qm : today());
   return (
     <Shell page={page}>
       {page === "week" ? <Week monday={m} /> : page === "log" ? <Log onLog={setTarget} /> : page === "team" ? <Team /> : page === "me" ? <Me /> : <Today date={d} onLog={setTarget} />}
@@ -61,4 +62,4 @@ function Pages() {
     </Shell>
   );
 }
-const Spinner = () => <div className="grid min-h-dvh place-items-center"><div className="size-10 animate-spin rounded-full border-2 border-rule border-t-ink" /></div>;
+const Spinner = () => <div className="grid min-h-dvh place-items-center"><div className="size-10 animate-spin rounded-full border-2 border-unlit border-t-ink motion-reduce:animate-none" /></div>;

@@ -1,79 +1,74 @@
 import { useStore } from "../lib/store";
 import { addDays, hms, mondayOf, today, fmt } from "../lib/dates";
-import { completion, km, levelOf, mine, streak, totals } from "../lib/stats";
-import { Bib, Dot, Label, Section } from "../components/ui";
-import { PEOPLE, type Person } from "../lib/types";
+import { dist, fullWeeks, levelOf, mine, totals, weekSummary, weekWords, weeksFinished } from "../lib/stats";
+import { Label, Section, SportIcon, Tag } from "../components/ui";
+import { SmallBand } from "../components/Band";
+import { PEOPLE, type Person, type Workout } from "../lib/types";
 import { nextMark, SPORT } from "../lib/fun";
-import { TRACK_FROM } from "../lib/plan";
+import { START } from "../lib/plan";
+
+const when = (d: string) => (d === today() ? "today" : d === addDays(today(), -1) ? "yesterday" : `on ${fmt(d, { weekday: "short", day: "numeric", month: "short" })}`);
+const did = (w: Workout) => `${SPORT[w.sport].verb}${w.distance_m ? ` ${dist(w.sport, w.distance_m)}` : w.duration_s ? ` for ${Math.round(w.duration_s / 60)} min` : ""} ${when(w.date)}`;
 
 export function Team() {
   const { data, me } = useStore();
   const m = mondayOf(today());
   const people = [...PEOPLE].sort((a) => (a === me ? -1 : 1));
-  const [a, b] = people.map((p) => ({ p, pct: completion(data, p, m, addDays(m, 6)).pct ?? 0 }));
-  const lead = a.pct === b.pct ? null : a.pct > b.pct ? a.p : b.p;
-  const all = totals(data.workouts);
+  const sums = people.map((p) => weekSummary(data, p, m));
+  const done = sums.reduce((a, s) => a + s.done, 0), part = sums.reduce((a, s) => a + s.part, 0), total = sums.reduce((a, s) => a + s.total, 0);
+  const both = weeksFinished(data, [...PEOPLE]), all = totals(data.workouts);
+  const words = `${done} of ${total} sessions done between you${part ? `, ${part} part done` : ""}`;
   return (
     <>
-      <header className="pt-6 md:pt-12">
-        <Label>Two athletes · one finish line · since {fmt(TRACK_FROM, { day: "numeric", month: "short" })}</Label>
-        <h1 className="serif mt-2 text-[64px] md:text-[88px]">The team.</h1>
+      <header className="pt-5 md:pt-10">
+        <Label>Two athletes · one finish line</Label>
+        <h1 className="cond mt-2 text-[44px] md:text-[56px]">The team</h1>
       </header>
 
-      <Section title="This week, head to head" right={<Label>% of your own plan</Label>}>
-        <div className="flex items-end justify-between">
-          {[a, b].map((x, i) => (
-            <div key={x.p} className={i ? "text-right" : ""}><div className="num text-[96px] md:text-[128px]" style={{ color: !lead || x.p === lead ? "var(--ink)" : "var(--ink3)" }}>{x.pct}</div><div className="font-medium">{x.p === me ? "You" : x.p}</div></div>
-          ))}
-        </div>
-        <div className="mt-4 flex h-2 gap-[3px]"><div className="bg-signal" style={{ flex: a.pct || 0.0001 }} /><div className="bg-ink" style={{ flex: b.pct || 0.0001 }} /></div>
-        <p className="serif mt-4 text-3xl">{lead ? `${lead === me ? "You're" : `${lead} is`} ahead by ${Math.abs(a.pct - b.pct)} points.` : "Dead even."} <span className="text-ink3">{lead === me ? "Hold it." : lead ? "Answer back." : "Someone make a move."}</span></p>
+      <Section title="This week, together">
+        <p className="cond text-[30px]">{words}</p>
+        <div className="mt-3"><SmallBand sums={sums} label={`This week together: ${words}`} /></div>
+        <p className="mt-3 text-[15px] text-ink2">{both === 0 ? "No week finished by both of you yet. This one can be the first." : `${both} ${both === 1 ? "week" : "weeks"} finished by both of you so far.`}</p>
       </Section>
 
-      <Section title="Bibs">
-        <div className="grid gap-6 md:grid-cols-2">{people.map((p) => <Athlete key={p} p={p} you={p === me} />)}</div>
-      </Section>
+      {people.map((p) => <Athlete key={p} p={p} you={p === me} />)}
 
-      <Section title="Together">
-        <div className="grid grid-cols-3 gap-4">
-          {(["swim", "bike", "run"] as const).map((s) => (
-            <div key={s}><div className="flex items-center gap-2"><Dot sport={s} /><Label>{SPORT[s].label} · km</Label></div><div className="num -ml-[0.05em] mt-2 text-[64px] md:text-[96px]">{km(all[s].m)}</div></div>
-          ))}
-        </div>
-        <p className="hair mt-6 pt-3 font-serif text-xl italic text-ink2">Lifetime journeys, badges and personal bests arrive in phase 3.</p>
+      <Section title={`Together since ${fmt(START, { day: "numeric", month: "short" })}`}>
+        {(["swim", "bike", "run"] as const).map((s) => (
+          <div key={s} className="hair flex items-center justify-between gap-4 py-3 first:border-t-0">
+            <span className="flex items-center gap-2 text-ink2"><SportIcon sport={s} /><Label>{SPORT[s].label}</Label></span>
+            <span className="num text-[34px]">{dist(s, all[s].m)}</span>
+          </div>
+        ))}
       </Section>
     </>
   );
 }
 function Athlete({ p, you }: { p: Person; you: boolean }) {
   const { data } = useStore();
-  const t = totals(mine(data, p));
+  const ws = mine(data, p), t = totals(ws), sum = weekSummary(data, p, mondayOf(today()));
   const sessions = Object.values(t).reduce((a, x) => a + x.n, 0), secs = Object.values(t).reduce((a, x) => a + x.s, 0);
-  const season = completion(data, p, TRACK_FROM, today());
+  const last = ws.filter((w) => w.status !== "skipped").sort((a, b) => (a.date + (a.created_at ?? "")).localeCompare(b.date + (b.created_at ?? ""))).pop();
+  const run = fullWeeks(data, [p]);
   const days = Array.from({ length: 28 }, (_, i) => addDays(today(), i - 27));
+  const trained = days.filter((d) => ws.some((w) => w.date === d && w.status !== "skipped"));
   return (
-    <div>
-      <Bib p={p} you={you}>
-        <dl className="mt-5 grid grid-cols-4 gap-2 border-t border-rule pt-3 text-[12px] tab">
-          {[["Streak", `${streak(data, p)}d`], ["Sessions", String(sessions)], ["Hours", secs ? hms(secs) : "0"], ["Plan", season.pct != null ? `${season.pct}%` : "–"]].map(([k, v]) => <div key={k}><dt className="label !text-[10px]">{k}</dt><dd className="mt-1 text-[15px] font-medium">{v}</dd></div>)}
-        </dl>
-        <Label className="mt-4">{levelOf(data, p) === "lean" ? "Lean · 6 a week" : "Middle · 7 a week"}</Label>
-      </Bib>
-      <div className="mt-5 space-y-3">
-        {(["swim", "bike", "run"] as const).map((s) => {
-          const mk = nextMark(s, t[s].m)!;
-          return (
-            <div key={s}>
-              <div className="flex justify-between gap-3 text-[12px] tab"><span className="flex items-center gap-2"><Dot sport={s} size={6} />{s === "swim" ? `${Math.round(t[s].m).toLocaleString()} m` : `${km(t[s].m)} km`}</span><span className="truncate text-ink2">{mk.pct}% of {mk.name}</span></div>
-              <div className="mt-1.5 h-[3px] bg-rule"><div className="h-full" style={{ width: `${mk.pct}%`, background: `var(--${s})` }} /></div>
-            </div>
-          );
-        })}
+    <Section title={<Tag p={p} you={you} />} right={<Label>{levelOf(data, p) === "lean" ? "Lean · 6 a week" : "Middle · 7 a week"}</Label>}>
+      <div className="flex items-baseline justify-between gap-3"><span className="font-semibold">{weekWords(sum)}</span>{sum.open > 0 && <span className="text-[14px] text-ink2">{sum.open} still open</span>}</div>
+      <div className="mt-2"><SmallBand sums={[sum]} label={`${p} this week: ${weekWords(sum)}`} /></div>
+      <p className="mt-3 text-[15px] text-ink2">{last ? `${did(last)}.` : "Nothing logged yet."}</p>
+      <dl className="mt-3 grid grid-cols-3 gap-2 tab">
+        {[["Sessions", String(sessions)], ["Hours", secs ? hms(secs) : "0"], ["Full weeks in a row", String(run)]].map(([k, v]) => <div key={k}><dt className="label !text-[11px]">{k}</dt><dd className="mt-0.5 text-[17px] font-semibold">{v}</dd></div>)}
+      </dl>
+      <ul className="mt-4 space-y-1.5 text-[14px] tab">
+        {(["swim", "bike", "run"] as const).map((s) => <li key={s} className="flex items-start gap-2 text-ink2"><SportIcon sport={s} size={18} /><span><b className="font-semibold text-ink">{dist(s, t[s].m)}</b> · {nextMark(s, t[s].m)!.text}</span></li>)}
+      </ul>
+      <div className="mt-4">
+        <Label className="mb-2 !text-[11px]">Last 28 days · trained on {trained.length}</Label>
+        <div className="grid grid-cols-[repeat(28,minmax(0,1fr))] gap-[3px]" role="img" aria-label={`${p} trained on ${trained.length} of the last 28 days`}>
+          {days.map((d) => <div key={d} className={`aspect-[1/2.2] ${trained.includes(d) ? "bg-ink" : "bg-unlit"}`} />)}
+        </div>
       </div>
-      <div className="mt-5"><Label className="mb-2">Last 28 days</Label><div className="grid grid-cols-[repeat(28,minmax(0,1fr))] gap-[3px]">{days.map((d) => {
-        const n = data.workouts.filter((w) => w.person === p && w.date === d && w.status !== "skipped").length;
-        return <div key={d} title={d} className="aspect-[1/2.4]" style={{ background: n ? "var(--ink)" : "var(--rule)", opacity: n ? Math.min(1, .55 + n * .3) : 1 }} />;
-      })}</div></div>
-    </div>
+    </Section>
   );
 }

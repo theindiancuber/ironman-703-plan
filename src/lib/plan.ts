@@ -143,7 +143,8 @@ function build(date: string): Day {
   return { w, dow, ph, flex, ss, free };
 }
 // Is this session required for someone at this level?
-export const required = (s: Session, lv: Level) => !s.race && (!s.mid || lv === "middle");
+// Check-in and other non-training items never count, here or in the widget.
+export const required = (s: Session, lv: Level) => !s.race && s.sport !== "other" && (!s.mid || lv === "middle");
 
 /** Planned minutes in a week: the height of that week's bar in the season profile. */
 export function weekMinutes(w: number) {

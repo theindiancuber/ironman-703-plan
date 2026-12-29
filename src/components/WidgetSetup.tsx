@@ -36,13 +36,13 @@ export function WidgetSetup({ demo }: { demo: boolean }) {
     catch { toast("Couldn't copy.", "Press and hold the text below, then Select All and Copy."); }
   }
   return (
-    <div className="hair py-4">
+    <div className="py-1">
       <ol className="list-decimal space-y-1 pl-5 text-[15px] text-ink2">
         <li>Tap <b className="font-medium text-ink">Make my widget</b>, then <b className="font-medium text-ink">Copy</b>.</li>
         <li>In <b className="font-medium text-ink">Scriptable</b>, open your countdown script (or tap + for a new one), replace everything with the copy, and tap Done.</li>
         <li>On the Home Screen, long-press your Scriptable widget, tap <b className="font-medium text-ink">Edit Widget</b>, and pick that script.</li>
       </ol>
-      <p className="mt-3 text-[15px] text-ink3">It shows days to Calgary, today's session, and your week, ticked from Garmin and from here. Making it again replaces the old one.</p>
+      <p className="mt-3 text-[15px] text-ink2">It shows days to Calgary, today's session, and your week, ticked from Garmin and from here. Making it again replaces the old one.</p>
       <div className="mt-4 flex flex-wrap gap-3">
         {!script && <button onClick={make} disabled={busy} className={btnPrimary}>{busy ? "Making it…" : "Make my widget"}</button>}
         {script && <button onClick={copy} className={btnPrimary}>Copy</button>}

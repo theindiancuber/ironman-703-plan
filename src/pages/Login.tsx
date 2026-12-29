@@ -29,12 +29,12 @@ export function Login() {
     setBusy(false);
     if (error) setErr(/invite|signups|403|not found/i.test(error.message) ? "That email isn't on the team list." : error.message); else setSent(true);
   }
-  const inp = "w-full border-0 border-b border-ink bg-transparent px-0 py-3 text-xl outline-none placeholder:text-ink3 focus:border-signal";
+  const inp = "w-full border-0 border-b border-ink2 bg-transparent px-0 py-3 text-xl outline-none placeholder:text-miss focus:border-b-2";
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-10">
       <Label>IRONMAN 70.3 · Calgary · 25 Jul 2027</Label>
       <div className="num -ml-[0.05em] mt-6 text-[160px]">{daysToRace()}</div>
-      <h1 className="serif mt-2 text-[44px]">days to go.<br /><span className="text-ink3">Sign in to train.</span></h1>
+      <h1 className="cond mt-3 text-[40px]">days to go.<br /><span className="text-ink2">Sign in to train.</span></h1>
       {!sent ? (
         <form onSubmit={signIn} className="mt-10 space-y-6">
           <label className="block"><Label className="mb-1">Team email</Label><input type="email" name="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inp} /></label>
@@ -45,14 +45,14 @@ export function Login() {
         </form>
       ) : (
         <div className="mt-10 space-y-5">
-          <p className="font-serif text-2xl leading-snug">Sent to {clean}. Tap the link in the email.</p>
+          <p className="text-xl font-semibold leading-snug">Sent to {clean}. Tap the link in the email.</p>
           {app
             ? <p className="text-[15px] text-ink2">The link opens in Safari, not in this Home Screen app. Once you're in, open Settings there, set a password, then come back here and sign in with it. You only do this once.</p>
             : <p className="text-[15px] text-ink2">Not there after a minute? Check spam. Then set a password in Settings, so the Home Screen app can sign in too.</p>}
           <button type="button" onClick={() => setSent(false)} className={btnQuiet}>Back</button>
         </div>
       )}
-      {err && <p className="mt-4 border-l-2 border-run pl-3 text-run" role="alert">{err}</p>}
+      {err && <p className="mt-4 border-l-2 border-ink pl-3 font-medium" role="alert">{err}</p>}
     </div>
   );
 }
@@ -60,9 +60,9 @@ export function NotInvited({ email, onOut }: { email: string; onOut: () => void 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
       <Label>Access</Label>
-      <h1 className="serif mt-3 text-[56px]">Not on the team list.</h1>
+      <h1 className="cond mt-3 text-[44px]">Not on the team list</h1>
       <p className="mt-3 text-ink2">{email} isn't invited. Ask Parth to add you.</p>
-      <button onClick={onOut} className="mt-8 self-start rounded-full border border-ink px-5 py-3 font-medium">Sign out</button>
+      <button onClick={onOut} className="mt-8 min-h-11 self-start rounded-full border border-ink2 px-5 py-3 font-semibold">Sign out</button>
     </div>
   );
 }

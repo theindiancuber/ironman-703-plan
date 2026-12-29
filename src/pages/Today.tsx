@@ -1,77 +1,71 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useStore } from "../lib/store";
 import { addDays, fmt, mondayOf, today } from "../lib/dates";
-import { day, phase, WEEKS, LIGHT } from "../lib/plan";
-import { completion, daysToRace, levelOf } from "../lib/stats";
+import { day, phase, WEEKS, LIGHT, LEVELS } from "../lib/plan";
+import { daysToRace, levelOf, sessionState, STATES, weekSummary } from "../lib/stats";
 import { go } from "../lib/router";
 import { SessionBlock } from "../components/SessionCard";
 import { CheckinCard } from "../components/CheckinCard";
-import { Profile } from "../components/Profile";
+import { WeekBand } from "../components/Band";
 import { Label, Section, btnQuiet } from "../components/ui";
-import { PEOPLE } from "../lib/types";
 import type { LogTarget } from "../components/LogSheet";
 
 export function Today({ date, onLog }: { date: string; onLog: (t: LogTarget) => void }) {
-  const { me } = useStore();
-  const x = day(date, me), t = today(), isT = date === t;
-  const nav = "grid size-11 place-items-center rounded-full border border-rule hover:border-ink";
+  const { me, data } = useStore();
+  const x = day(date, me), t = today(), isT = date === t, monday = mondayOf(date);
+  const sum = weekSummary(data, me, monday), lv = levelOf(data, me), left = daysToRace();
+  const nav = "grid size-11 place-items-center rounded-full border border-ink2 hover:border-ink";
+  const when = fmt(date, { weekday: "short", day: "numeric", month: "short" });
   return (
     <>
-      <Masthead />
-      <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-14">
-        <Section title={isT ? `Today · ${fmt(date, { weekday: "long", day: "numeric", month: "long" })}` : fmt(date, { weekday: "long", day: "numeric", month: "long" })}
-          right={<div className="flex gap-2"><button onClick={() => go("today", { d: addDays(date, -1) })} className={nav} aria-label="Previous day"><ArrowLeft size={16} /></button><button onClick={() => go("today", { d: addDays(date, 1) })} className={nav} aria-label="Next day"><ArrowRight size={16} /></button></div>}>
-          {!isT && <button onClick={() => go("today")} className={`${btnQuiet} -mt-2 mb-4`}>Back to today</button>}
-          {x.flex && <p className="mb-6 font-serif text-xl italic text-ink2">Holiday week. The minimum version counts, and nothing is a fail.</p>}
-          {x.pre && <Rest title="Not started yet." text="The plan starts Monday, December 14." />}
-          {x.post && <Rest title="Season complete." text="70.3 finishers. Both of you." />}
-          {!x.pre && !x.post && x.ss.length === 0 && <Rest title="Rest day." text={x.free || "Recovery is training too. Sleep, eat well, stretch."} />}
-          <div className="space-y-14">{x.ss.map((s) => <SessionBlock key={s.sid} date={date} s={s} onLog={onLog} />)}</div>
-          {date <= t && <button onClick={() => onLog({ date })} className={`${btnQuiet} mt-8`}>+ Log an extra workout</button>}
-        </Section>
-        <aside>
-          {isT && <Section title="Check-in"><CheckinCard date={date} /></Section>}
-          <ThisWeek />
-          {x.w > 0 && <Section title={`${phase(x.w).n} phase`}><p className="font-serif text-2xl leading-snug">{phase(x.w).f}</p></Section>}
-        </aside>
-      </div>
+      <header className="pt-5 md:pt-10">
+        <Label>{x.w ? `Week ${x.w} of ${WEEKS} · ${phase(x.w).n}${LIGHT.has(x.w) ? " · lighter week" : ""}` : x.pre ? "Before the plan" : "After the race"} · {left === 0 ? "race day is here" : `${left} ${left === 1 ? "day" : "days"} to go`}</Label>
+        {sum.total > 0 && (
+          <div className="mt-4">
+            <WeekBand sum={sum} sub={`${sum.holiday ? "Holiday week · anything counts" : `${lv === "lean" ? "Lean" : "Middle"} plan · ${LEVELS[lv].n.replace(" a week", "")}`}${sum.open ? ` · ${sum.open} still open` : ""}`} />
+            <DayMarks monday={monday} date={date} />
+          </div>
+        )}
+      </header>
+
+      <section className="hair mt-4 pt-3">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="label !text-ink">{isT ? `Today · ${when}` : when}</h1>
+          <div className="flex gap-2"><button onClick={() => go("today", { d: addDays(date, -1) })} className={nav} aria-label="Previous day"><ArrowLeft size={16} /></button><button onClick={() => go("today", { d: addDays(date, 1) })} className={nav} aria-label="Next day"><ArrowRight size={16} /></button></div>
+        </div>
+        {!isT && <button onClick={() => go("today")} className={btnQuiet}>Back to today</button>}
+        <div className="mt-3 space-y-12">{x.ss.map((s) => <SessionBlock key={s.sid} date={date} s={s} onLog={onLog} />)}</div>
+        {x.pre && <Rest title="Not started yet" text="The plan starts Monday, December 14." />}
+        {x.post && <Rest title="Season complete" text="70.3 finishers. Both of you." />}
+        {!x.pre && !x.post && x.ss.length === 0 && <Rest title="Rest day" text={x.free || "Recovery is training too. Sleep, eat well, stretch."} />}
+        {x.flex && <p className="mt-4 text-[15px] text-ink2">Holiday week. The minimum version counts, and nothing is a fail.</p>}
+        {date <= t && <button onClick={() => onLog({ date })} className={`${btnQuiet} mt-4`}>+ Log an extra workout</button>}
+      </section>
+
+      {isT && <Section title="Check-in"><CheckinCard date={date} /></Section>}
     </>
   );
 }
 
-function Masthead() {
-  const t = today(), x = day(t), w = x.w || (x.pre ? 0 : WEEKS);
+/** The week under the band: one mark per day, and a tap goes to that day. */
+function DayMarks({ monday, date }: { monday: string; date: string }) {
+  const { data, me } = useStore();
   return (
-    <header className="pt-6 md:pt-12">
-      <div className="flex items-baseline justify-between gap-4">
-        <Label>Week {w} of {WEEKS} · {w ? phase(w).n : "–"}{LIGHT.has(w) ? " · lighter" : ""}</Label>
-        <Label className="hidden sm:block">Ghost Lake · Cochrane · 25.07.27</Label>
-      </div>
-      <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-1">
-        <div className="num -ml-[0.05em] text-[132px] md:text-[200px]">{daysToRace()}</div>
-        <p className="serif pb-2 text-[34px] md:pb-5 md:text-[52px]">days until<br />Cochrane.</p>
-      </div>
-      <div className="mt-8"><Profile /></div>
-    </header>
+    <div className="mt-1 grid grid-cols-7">
+      {Array.from({ length: 7 }, (_, i) => {
+        const d = addDays(monday, i), s = day(d, me).ss[0], st = s ? sessionState(data, me, d, s) : "none";
+        const name = fmt(d, { weekday: "long" });
+        return (
+          <button key={d} onClick={() => go("today", { d })} aria-current={d === date ? "date" : undefined} aria-label={`${name}: ${s ? `${s.t}, ${STATES[st].label || "info"}` : "rest day"}`}
+            className={`flex min-h-11 flex-col items-center justify-center rounded-md text-[11px] font-semibold tracking-wider ${d === date ? "text-ink" : "text-ink2"}`}>
+            <span className="h-[18px] text-[14px] leading-[18px] text-ink">{s ? STATES[st].mark : "·"}</span>
+            <span className={d === date ? "border-b-2 border-ink" : "border-b-2 border-transparent"}>{name[0]}</span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 function Rest({ title, text }: { title: string; text: string }) {
-  return <div className="py-6"><h2 className="serif text-[56px]">{title}</h2><p className="mt-2 max-w-md text-ink2">{text}</p></div>;
-}
-function ThisWeek() {
-  const { data, me } = useStore();
-  const m = mondayOf(today());
-  return (
-    <Section title="This week" right={<button onClick={() => go("week")} className="label hover:!text-ink">Open →</button>}>
-      {[...PEOPLE].sort((a) => (a === me ? -1 : 1)).map((p) => {
-        const c = completion(data, p, m, addDays(m, 6));
-        return (
-          <div key={p} className="hair py-3 first:border-t-0">
-            <div className="flex items-baseline justify-between"><span className="font-medium">{p === me ? "You" : p}</span><span className="text-[13px] tab">{c.done}/{c.plan || 0} <span className="text-ink3">· {levelOf(data, p)}</span></span></div>
-            <div className="mt-2 h-[3px] bg-rule"><div className="h-full" style={{ width: `${c.pct ?? 0}%`, background: p === me ? "var(--signal)" : "var(--ink)" }} /></div>
-          </div>
-        );
-      })}
-    </Section>
-  );
+  return <div className="py-2"><h2 className="cond text-[40px]">{title}</h2><p className="mt-2 max-w-md text-ink2">{text}</p></div>;
 }
