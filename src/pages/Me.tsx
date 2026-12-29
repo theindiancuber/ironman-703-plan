@@ -6,6 +6,7 @@ import { Bib, Label, Section, btnSecondary, toast } from "../components/ui";
 import { resetDemo } from "../lib/demo";
 import { WidgetSetup } from "../components/WidgetSetup";
 import { PasswordSetup } from "../components/PasswordSetup";
+import { CalendarSetup } from "../components/CalendarSetup";
 import { sb } from "../lib/supabase";
 
 type Theme = "auto" | "dark" | "light";
@@ -54,6 +55,10 @@ export function Me() {
 
       <Section title="Sign-in">
         <PasswordSetup demo={demo} email={email} />
+      </Section>
+
+      <Section title="Calendar">
+        <CalendarSetup demo={demo} />
       </Section>
 
       <Section title="Home Screen widget">

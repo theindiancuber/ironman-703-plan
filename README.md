@@ -36,3 +36,8 @@ The plan in `src/lib/plan.ts` is shared. One person's changes live in `public.pl
 `items` is a JSON array of `[label, text]` pairs written like the plan's, since the Garmin loader reads those texts to build watch steps.
 The site, the widget and `garmin703 push`/`sync` all apply these rows. Every insert, edit and delete is copied to
 `public.plan_adjustment_log` with old and new values. To undo, delete the row (or tap Undo on the session in the site).
+
+## Calendar feed
+`supabase/functions/calendar` serves a private ICS feed per person (`?k=` key made in Settings > Calendar),
+with that person's adjustments and session times (`public.calendar_feeds`, see `2026-12-29_calendar-feed.sql`).
+Deploy it with JWT verification off: calendar apps can't send a login, so the key is the check.

@@ -77,6 +77,8 @@ def apply_adjustments(plan: dict, adjs: list[dict]) -> dict:
         fields = {k: a[k] for k in ("sport", "t", "h", "min", "items", "minimum") if a.get(k) is not None}
         if a.get("dist_m") is not None:
             fields["distM"] = a["dist_m"]
+        if a.get("min") is not None and a.get("h") is None:
+            fields["h"] = f"{a['min']} min"
         if act == "add":
             ss.append({"sid": sid, "sport": "other", "t": "Extra session", "h": "", "min": 0, "items": [], "minimum": "", **fields})
         else:
