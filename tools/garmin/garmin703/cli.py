@@ -5,7 +5,8 @@
   garmin703 fit    [--weeks 2]  write .fit workout files to copy onto the watch by USB
   garmin703 pull   [--days 7]   download activities, sleep, HRV, readiness; compare to plan
   garmin703 read-fit FOLDER     summarise activity .fit files copied off the watch
-  garmin703 sync   [--days 7]   send Garmin activities to the website, ticking off planned sessions
+  garmin703 sync   [--days 7]   send Garmin activities to the website, ticking off planned sessions,
+                                plus daily health and fitness metrics (garmin_* tables)
 """
 
 from __future__ import annotations
@@ -247,6 +248,19 @@ def site_rows(plan: dict, acts: list[dict]) -> list[dict]:
     return rows
 
 
+def site_rpc(name: str, payload: dict):
+    req = urllib.request.Request(
+        f"{SITE_URL}/rest/v1/rpc/{name}",
+        data=json.dumps(payload).encode(),
+        headers={"apikey": SITE_KEY, "Authorization": f"Bearer {SITE_KEY}", "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"Website said no: {e.code} {e.read().decode()[:300]}")
+
+
 def cmd_sync(args) -> None:
     load_dotenv(HERE / ".env")
     key = os.getenv("SITE_IMPORT_KEY")
@@ -254,24 +268,40 @@ def cmd_sync(args) -> None:
         raise SystemExit("Add SITE_IMPORT_KEY to tools/garmin/.env first (see README).")
     end = dt.date.today()
     start = end - dt.timedelta(days=args.days - 1)
-    acts = client().get_activities_by_date(start.isoformat(), end.isoformat())
-    rows = site_rows(apply_adjustments(load_plan(args.plan), load_adjustments()), acts)
+    g = client()
+    try:
+        sync_workouts(g, key, start, end, args.plan)
+    finally:
+        try:  # metrics never stop workouts, or the nightly push that runs after this
+            sync_metrics(g, key, start, end)
+        except (Exception, SystemExit) as e:
+            print(f"Couldn't send health metrics: {e}")
+
+
+def sync_workouts(g, key: str, start: dt.date, end: dt.date, plan: str | None) -> None:
+    acts = g.get_activities_by_date(start.isoformat(), end.isoformat())
+    rows = site_rows(apply_adjustments(load_plan(plan), load_adjustments()), acts)
     if not rows:
         print("No Garmin activities in that window.")
         return
-    req = urllib.request.Request(
-        f"{SITE_URL}/rest/v1/rpc/import_workouts",
-        data=json.dumps({"p_key": key, "p_rows": rows}).encode(),
-        headers={"apikey": SITE_KEY, "Authorization": f"Bearer {SITE_KEY}", "Content-Type": "application/json"},
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            n = json.load(r)
-    except urllib.error.HTTPError as e:
-        raise SystemExit(f"Website said no: {e.code} {e.read().decode()[:300]}")
+    n = site_rpc("import_workouts", {"p_key": key, "p_rows": rows})
     for x in rows:
         print(f"  {x['date']}  {x['sport']:<8} {round((x['duration_s'] or 0) / 60):>4} min  {'-> ' + x['planned_sid'] if x['planned_sid'] else '(extra)'}")
     print(f"Sent {n} activities to the website.")
+
+
+def sync_metrics(g, key: str, start: dt.date, end: dt.date) -> None:
+    from .metrics import catch_up_start, collect
+
+    state = DATA / "metrics-state.json"
+    data, errors = collect(g, catch_up_start(state, start, end), end)
+    n = site_rpc("import_garmin_metrics", {"p_key": key, "p_data": data})
+    print(f"Sent {n} rows of health metrics ({', '.join(f'{k} {len(v)}' for k, v in data.items())}).")
+    for e in errors:
+        print(f"  missed {e}")
+    if not errors:
+        DATA.mkdir(exist_ok=True)
+        state.write_text(json.dumps({"complete_through": end.isoformat()}))
 
 
 def cmd_read_fit(args) -> None:

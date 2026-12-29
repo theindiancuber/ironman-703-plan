@@ -19,7 +19,7 @@ The login token is saved in `~/.garminconnect`, so the password is only needed o
 | `uv run garmin703 push --weeks 2` | Loads the next 2 weeks into Garmin Connect and its calendar. The watch gets them on the next phone sync. Re-running replaces them. |
 | `uv run garmin703 fit --weeks 2` | Writes `.fit` workout files to `fit-out/`. Copy them to `GARMIN/NewFiles` on the watch with OpenMTP (USB). |
 | `uv run garmin703 pull --days 7` | Downloads activities, sleep, HRV and Training Readiness, and compares them to the plan. |
-| `uv run garmin703 sync --days 7` | Sends your Garmin activities to the website. Each one ticks off the planned session for that day and sport, shown as "From Garmin". Re-running updates them, never duplicates. |
+| `uv run garmin703 sync --days 7` | Sends your Garmin activities to the website. Each one ticks off the planned session for that day and sport, shown as "From Garmin". Re-running updates them, never duplicates. Also sends daily health and fitness metrics (below). |
 | `uv run garmin703 read-fit FOLDER` | Summarises activity `.fit` files copied off the watch (`GARMIN/Activity`). |
 
 ## Website import key (for `sync`)
@@ -33,6 +33,15 @@ Then run in Supabase > SQL Editor, with the hash it printed:
 `insert into public.import_keys (person, key_hash) values ('Parth', '<hash>');`
 
 Add `--pool 50` to `push` or `fit` for a 50 m pool.
+
+## Health and fitness metrics
+Each `sync` also fills three tables, one row per `date`, through `import_garmin_metrics`
+(`supabase/migrations/2026-12-29_garmin-metrics.sql`). Only Parth's data is accepted, and only Parth can read it on the site.
+- `garmin_daily`: HRV, resting HR, sleep, Training Readiness, load, recovery time, Body Battery, stress, respiration, Pulse Ox, steps, intensity minutes
+- `garmin_fitness`: VO2 max, Endurance Score, Hill Score, lactate threshold, race predictions
+- `garmin_body`: weight and body composition
+
+If the Mac was off, the next run fills the gap, up to 30 days. Backfill by hand with `uv run garmin703 sync --days 30`.
 
 ## Notes
 - Garmin Connect has no public API for individuals. This uses the unofficial
