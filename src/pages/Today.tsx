@@ -12,7 +12,8 @@ import { PEOPLE } from "../lib/types";
 import type { LogTarget } from "../components/LogSheet";
 
 export function Today({ date, onLog }: { date: string; onLog: (t: LogTarget) => void }) {
-  const x = day(date), t = today(), isT = date === t;
+  const { me } = useStore();
+  const x = day(date, me), t = today(), isT = date === t;
   const nav = "grid size-11 place-items-center rounded-full border border-rule hover:border-ink";
   return (
     <>

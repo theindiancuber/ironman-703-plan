@@ -3,7 +3,7 @@ import type { Session } from "../lib/plan";
 import { PEOPLE, type Person, type Workout } from "../lib/types";
 import { logFor, sessionState, type SessState } from "../lib/stats";
 import { fmt } from "../lib/dates";
-import { Dot, Initial, Label, Stamp, btnPrimary, btnSecondary } from "./ui";
+import { Dot, Initial, Label, Stamp, btnPrimary, btnQuiet, btnSecondary, toast } from "./ui";
 import type { LogTarget } from "./LogSheet";
 
 export const STATE: Record<SessState, string> = { done: "Done", partial: "Part done", skipped: "Skipped", missed: "Missed", todo: "To do", optional: "Bonus", upcoming: "Upcoming" };
@@ -27,8 +27,12 @@ export function Metrics({ w, extra = false, className = "" }: { w: Workout; extr
 const VERB = { swim: "swim", bike: "ride", run: "run", strength: "session", other: "session" } as const;
 
 export function SessionBlock({ date, s, onLog }: { date: string; s: Session; onLog: (t: LogTarget) => void }) {
-  const { data, me } = useStore();
+  const { data, me, backend, reload } = useStore();
   const st = sessionState(data, me, date, s), w = logFor(data, me, date, s.sid);
+  async function undo() {
+    if (!s.adjId) return;
+    try { await backend.undoAdjustment(s.adjId); await reload(); toast("Back to the shared plan."); } catch (e) { toast("Couldn't undo it.", String((e as Error).message ?? e)); }
+  }
   const people = [...PEOPLE].sort((a) => (a === me ? -1 : 1));
   const canLog = st !== "upcoming" && !s.race;
   return (
@@ -38,6 +42,14 @@ export function SessionBlock({ date, s, onLog }: { date: string; s: Session; onL
         <h2 className="serif text-[44px] md:text-[56px]">{s.t}.</h2>
         {w && w.status !== "skipped" && <div className="-mt-2 shrink-0"><Stamp text={`${w.status === "done" ? "Done" : "Part"} · ${fmt(date, { day: "numeric", month: "short" })}`} /></div>}
       </div>
+
+      {s.adj && (
+        <div className="mt-3 border-l-2 border-signal pl-3">
+          <Label className="!text-signal">Adjusted for you</Label>
+          <p className="mt-1 text-[15px] text-ink2">{s.adj}</p>
+          <button onClick={undo} className={`${btnQuiet} !min-h-9 text-[14px]`}>Undo this change</button>
+        </div>
+      )}
 
       <dl className="mt-5">
         {s.items.map(([a, b], i) => (

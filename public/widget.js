@@ -73,6 +73,15 @@ function model(plan, sum, t) {
   const logs = (sum && sum.logs) || [];
   const byDate = {};
   for (const d of plan.days) byDate[d.date] = d;
+  // Personal adjustments (plan_adjustments) on top of the shared plan.
+  for (const a of (sum && sum.adjustments) || []) {
+    const base = byDate[a.date] || { date: a.date, week: null, sessions: [] };
+    let ss = base.sessions.map((x) => ({ ...x }));
+    if (a.action === "skip") ss = ss.filter((x) => x.sid !== a.sid);
+    else if (a.action === "add") ss.push({ sid: a.sid, sport: a.sport || "other", t: a.t || "Extra session", min: a.min || 0 });
+    else ss = ss.map((x) => x.sid !== a.sid ? x : { ...x, sport: a.sport || x.sport, t: a.t || x.t, min: a.min == null ? x.min : a.min });
+    byDate[a.date] = { ...base, sessions: ss };
+  }
   const done = (date, sid) => logs.some((w) => w.date === date && w.sid === sid && w.status !== "skipped");
   const fromGarmin = (date, sid) => logs.some((w) => w.date === date && w.sid === sid && w.source === "garmin");
   const td = byDate[t];

@@ -37,7 +37,7 @@ export function Log({ onLog }: { onLog: (t: LogTarget) => void }) {
           <Label className="!text-ink">{d === today() ? "Today" : fmt(d, { weekday: "long", day: "numeric", month: "long" })}</Label>
           <div className="mt-2">
             {ws.map((w) => {
-              const planned = w.planned_sid ? day(w.date).ss.find((s) => s.sid === w.planned_sid) : null, own = w.person === me;
+              const planned = w.planned_sid ? day(w.date, w.person).ss.find((s) => s.sid === w.planned_sid) : null, own = w.person === me;
               return (
                 <button key={w.id} disabled={!own} onClick={() => onLog({ date: w.date, session: planned ?? undefined, existing: w })}
                   className={`hair block w-full py-4 text-left ${own ? "hover:bg-sheet" : "cursor-default"}`}>

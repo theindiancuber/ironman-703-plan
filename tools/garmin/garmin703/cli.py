@@ -44,6 +44,46 @@ def load_plan(src: str | None) -> dict:
         raise SystemExit("Couldn't get the plan. Run `npm run build` in the repo, or pass --plan dist/plan.json.")
 
 
+def load_adjustments() -> list[dict]:
+    """This person's personal plan changes (public.plan_adjustments), read with the import key."""
+    load_dotenv(HERE / ".env")
+    key = os.getenv("SITE_IMPORT_KEY")
+    if not key:
+        return []
+    req = urllib.request.Request(
+        f"{SITE_URL}/rest/v1/rpc/import_plan_adjustments",
+        data=json.dumps({"p_key": key}).encode(),
+        headers={"apikey": SITE_KEY, "Authorization": f"Bearer {SITE_KEY}", "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.load(r) or []
+    except Exception as e:  # the shared plan still works without them
+        print(f"(Couldn't read your plan adjustments: {e})")
+        return []
+
+
+def apply_adjustments(plan: dict, adjs: list[dict]) -> dict:
+    """Same rules as day() in src/lib/plan.ts: change, skip or add one person's sessions."""
+    if not adjs:
+        return plan
+    days = {d["date"]: {**d, "sessions": [dict(s) for s in d["sessions"]]} for d in plan["days"]}
+    for a in adjs:
+        d = days.setdefault(a["date"], {"date": a["date"], "week": None, "phase": "", "sessions": []})
+        ss, sid, act = d["sessions"], a["sid"], a.get("action", "change")
+        if act == "skip":
+            d["sessions"] = [s for s in ss if s["sid"] != sid]
+            continue
+        fields = {k: a[k] for k in ("sport", "t", "h", "min", "items", "minimum") if a.get(k) is not None}
+        if a.get("dist_m") is not None:
+            fields["distM"] = a["dist_m"]
+        if act == "add":
+            ss.append({"sid": sid, "sport": "other", "t": "Extra session", "h": "", "min": 0, "items": [], "minimum": "", **fields})
+        else:
+            d["sessions"] = [{**s, **fields} if s["sid"] == sid else s for s in ss]
+    return {**plan, "days": sorted(days.values(), key=lambda d: d["date"])}
+
+
 def workouts_between(plan: dict, start: dt.date, end: dt.date) -> list[Workout]:
     out = []
     for d in plan["days"]:
@@ -87,7 +127,7 @@ def cmd_push(args) -> None:
     from .garmin_json import to_garmin
 
     start, end = window(args)
-    todo = workouts_between(load_plan(args.plan), start, end)
+    todo = workouts_between(apply_adjustments(load_plan(args.plan), load_adjustments()), start, end)
     g = client()
     # Replace anything this tool loaded before for these dates.
     dates = {w.date[5:] for w in todo}
@@ -213,7 +253,7 @@ def cmd_sync(args) -> None:
     end = dt.date.today()
     start = end - dt.timedelta(days=args.days - 1)
     acts = client().get_activities_by_date(start.isoformat(), end.isoformat())
-    rows = site_rows(load_plan(args.plan), acts)
+    rows = site_rows(apply_adjustments(load_plan(args.plan), load_adjustments()), acts)
     if not rows:
         print("No Garmin activities in that window.")
         return

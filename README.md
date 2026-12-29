@@ -24,3 +24,15 @@ To add someone, run in Supabase > SQL Editor:
 ```sql
 insert into public.members (email, person) values ('their@email.com', 'Stefano');
 ```
+
+## Personal plan adjustments
+The plan in `src/lib/plan.ts` is shared. One person's changes live in `public.plan_adjustments`
+(see `supabase/migrations/2026-12-29_plan-adjustments.sql`), one row per person, date and session id (`sid`):
+- `action = 'change'`: replace only the fields given (`t` title, `h` subtitle, `min`, `dist_m`, `items`, `minimum`, `sport`).
+- `action = 'skip'`: drop that session for that person.
+- `action = 'add'`: a new session (`sid` must be new for that day; needs `sport`, `t`, `min`).
+- `note`: why, shown on the session ("Adjusted for you"). `made_by`: who changed it (`coach` by default).
+
+`items` is a JSON array of `[label, text]` pairs written like the plan's, since the Garmin loader reads those texts to build watch steps.
+The site, the widget and `garmin703 push`/`sync` all apply these rows. Every insert, edit and delete is copied to
+`public.plan_adjustment_log` with old and new values. To undo, delete the row (or tap Undo on the session in the site).

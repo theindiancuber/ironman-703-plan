@@ -10,7 +10,7 @@ export type SessState = "done" | "partial" | "skipped" | "missed" | "todo" | "op
 export function sessionState(d: Data, p: Person, date: string, s: Session): SessState {
   const w = logFor(d, p, date, s.sid);
   if (w) return w.status;
-  const req = required(s, levelOf(d, p)) && !day(date).flex;
+  const req = required(s, levelOf(d, p)) && !day(date, p).flex;
   const t = today();
   if (date < t) return req && date >= TRACK_FROM ? "missed" : "optional";
   if (date > t) return "upcoming";
@@ -22,7 +22,7 @@ export function completion(d: Data, p: Person, from: string, to: string) {
   const lv = levelOf(d, p), t = today();
   let plan = 0, done = 0;
   for (let x = from < TRACK_FROM ? TRACK_FROM : from; x <= to && x <= t; x = addDays(x, 1)) {
-    const dd = day(x); if (dd.pre || dd.post) continue;
+    const dd = day(x, p); if (dd.pre || dd.post) continue;
     for (const s of dd.ss) {
       if (s.race) continue;
       const w = logFor(d, p, x, s.sid), ok = w && w.status !== "skipped";
@@ -40,7 +40,7 @@ export function streak(d: Data, p: Person) {
   const lv = levelOf(d, p), t = today();
   let n = 0;
   for (let x = t; x >= TRACK_FROM && x >= START; x = addDays(x, -1)) {
-    const dd = day(x), req = dd.ss.filter((s) => required(s, lv) && !dd.flex);
+    const dd = day(x, p), req = dd.ss.filter((s) => required(s, lv) && !dd.flex);
     const any = dd.ss.some((s) => { const w = logFor(d, p, x, s.sid); return w && w.status !== "skipped"; });
     const all = req.every((s) => { const w = logFor(d, p, x, s.sid); return w && w.status !== "skipped"; });
     if (x === t && !any) continue; // today isn't over yet

@@ -26,7 +26,7 @@ function seed(): Data {
   // Stefano already did today's session
   const s0 = day(t).ss[0];
   if (s0) workouts.push({ id: crypto.randomUUID(), person: "Stefano", date: t, sport: s0.sport, planned_sid: s0.sid, status: "done", distance_m: s0.distM ? Math.round(s0.distM * 1.2) : s0.sport === "bike" ? 14200 : null, duration_s: s0.min * 60, rpe: 6, feel: 5, notes: "Extra laps, felt amazing.", source: "manual", created_at: t + "T07" });
-  return { workouts, checkins, settings: [{ person: "Parth", level: "lean" }, { person: "Stefano", level: "middle" }] };
+  return { workouts, checkins, settings: [{ person: "Parth", level: "lean" }, { person: "Stefano", level: "middle" }], adjustments: [] };
 }
 export function demoBackend(me: Person): Backend {
   let subs: (() => void)[] = [];
@@ -35,7 +35,8 @@ export function demoBackend(me: Person): Backend {
   const write = (d: Data) => { mem = d; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* ignore */ } };
   const change = (f: (d: Data) => void) => { const d = read(); f(d); write(d); subs.forEach((s) => s()); };
   return {
-    async load() { return read(); },
+    async load() { const d = read(); return { ...d, adjustments: d.adjustments ?? [] }; },
+    async undoAdjustment(id) { change((d) => { d.adjustments = (d.adjustments ?? []).filter((a) => a.id !== id); }); },
     async saveWorkout(x) { change((d) => { const w = { source: "manual" as const, created_at: new Date().toISOString(), ...x, id: x.id ?? crypto.randomUUID(), person: me }; d.workouts = [...d.workouts.filter((o) => o.id !== w.id), w as Workout]; }); },
     async deleteWorkout(id) { change((d) => { d.workouts = d.workouts.filter((w) => w.id !== id); }); },
     async saveCheckin(c) { change((d) => { d.checkins = [...d.checkins.filter((o) => !(o.person === me && o.date === c.date)), { ...c, person: me }]; }); },

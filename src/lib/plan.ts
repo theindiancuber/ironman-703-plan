@@ -7,6 +7,7 @@ export type Session = {
   sid: string; sport: Sport; t: string; h: string;
   min: number; distM?: number; items: [string, string][];
   minimum: string; mid?: boolean; race?: boolean;
+  adj?: string; adjId?: string; // set when a personal adjustment changed or added this session
 };
 export type Day = { pre?: boolean; post?: boolean; w: number; dow: number; ph: string; flex: boolean; ss: Session[]; free: string };
 
@@ -60,9 +61,41 @@ const STRENGTH: [string, string][] = [["Goblet squat or leg press", "3 × 8–12
 const STR_LIGHT = (w: number) => LIGHT.has(w) || w <= 3 || w >= 29;
 
 const cache = new Map<string, Day>();
-export function day(date: string): Day {
-  const hit = cache.get(date); if (hit) return hit;
-  const r = build(date); cache.set(date, r); return r;
+/** The shared plan for a date, or one person's version of it with their adjustments applied. */
+export function day(date: string, person?: string): Day {
+  let base = cache.get(date);
+  if (!base) { base = build(date); cache.set(date, base); }
+  const adj = person ? ADJ.get(`${person}|${date}`) : undefined;
+  return adj ? applyAdjustments(base, adj) : base;
+}
+
+/** A personal change on top of the shared plan (table public.plan_adjustments). */
+export type Adjustment = {
+  id: string; person: string; date: string; sid: string; action: "change" | "skip" | "add";
+  sport?: Sport | null; t?: string | null; h?: string | null; min?: number | null; dist_m?: number | null;
+  items?: [string, string][] | null; minimum?: string | null; note?: string | null; made_by?: string;
+};
+let ADJ = new Map<string, Adjustment[]>();
+export function setAdjustments(rows: Adjustment[]) {
+  const m = new Map<string, Adjustment[]>();
+  for (const a of rows) { const k = `${a.person}|${a.date}`; m.set(k, [...(m.get(k) ?? []), a]); }
+  ADJ = m;
+}
+function applyAdjustments(d: Day, list: Adjustment[]): Day {
+  let ss = d.ss.map((s) => ({ ...s }));
+  for (const a of list) {
+    const why = a.note || "Adjusted for you";
+    if (a.action === "skip") { ss = ss.filter((s) => s.sid !== a.sid); continue; }
+    const pick = <T,>(v: T | null | undefined, f: T) => (v === null || v === undefined ? f : v);
+    if (a.action === "add") {
+      ss.push({ sid: a.sid, sport: a.sport ?? "other", t: a.t ?? "Extra session", h: pick(a.h, a.min ? dur(a.min) : ""), min: a.min ?? 0,
+        distM: a.dist_m ?? undefined, items: a.items ?? [], minimum: a.minimum ?? "", adj: why, adjId: a.id });
+      continue;
+    }
+    ss = ss.map((s) => s.sid !== a.sid ? s : { ...s, sport: pick(a.sport, s.sport), t: pick(a.t, s.t), h: pick(a.h, a.min ? dur(a.min) : s.h),
+      min: pick(a.min, s.min), distM: pick(a.dist_m, s.distM), items: pick(a.items, s.items), minimum: pick(a.minimum, s.minimum), adj: why, adjId: a.id });
+  }
+  return { ...d, ss };
 }
 function build(date: string): Day {
   const i = diff(START, date);

@@ -49,7 +49,7 @@ export function Week({ monday }: { monday: string }) {
 
       <Section title="Timetable" right={<div className="flex gap-4">{people.map((p) => <Label key={p} className="w-14 text-center">{p === me ? "You" : p}</Label>)}</div>}>
         {days.map((d) => {
-          const dd = day(d), isT = d === t, s = dd.ss[0];
+          const dd = day(d, me), isT = d === t, s = dd.ss[0];
           return (
             <button key={d} onClick={() => go("today", { d })} className={`hair grid w-full grid-cols-[56px_1fr_auto] items-center gap-3 py-3 text-left hover:bg-sheet ${isT ? "relative" : ""}`}>
               {isT && <span className="absolute -left-3 top-3 bottom-3 w-[2px] bg-signal md:-left-5" />}
@@ -60,8 +60,9 @@ export function Week({ monday }: { monday: string }) {
               </div>
               <div className="flex gap-4">
                 {people.map((p) => {
-                  if (!s || s.race) return <span key={p} className="w-14" />;
-                  const st = sessionState(data, p, d, s);
+                  const sp = day(d, p).ss.find((o) => o.sid === s?.sid) ?? day(d, p).ss[0];
+                  if (!sp || sp.race) return <span key={p} className="w-14" />;
+                  const st = sessionState(data, p, d, sp);
                   const col = st === "done" ? "var(--good)" : st === "missed" ? "var(--run)" : st === "partial" ? "var(--ink)" : "var(--ink3)";
                   return <span key={p} title={`${p}: ${STATE[st]}`} className="w-14 text-center text-lg" style={{ color: col }}>{GLYPH[st]}</span>;
                 })}

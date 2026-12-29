@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Backend, Data, Person } from "./types";
+import { setAdjustments } from "./plan";
 
 type Store = { me: Person; data: Data; backend: Backend; reload: () => Promise<void>; demo: boolean; signOut: () => void };
 const Ctx = createContext<Store | null>(null);
@@ -10,7 +11,7 @@ export function StoreProvider({ me, backend, demo, signOut, children }: { me: Pe
   const [err, setErr] = useState("");
   const b = useRef(backend).current;
   const reload = useCallback(async () => {
-    try { setData(await b.load()); setErr(""); } catch (e) { setErr(String((e as Error).message ?? e)); }
+    try { const d = await b.load(); setAdjustments(d.adjustments ?? []); setData(d); setErr(""); } catch (e) { setErr(String((e as Error).message ?? e)); }
   }, [b]);
   useEffect(() => {
     reload();
