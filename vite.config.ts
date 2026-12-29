@@ -21,8 +21,16 @@ function planJson(): Plugin {
   };
 }
 
+// Publishes /version.json with this build's id, so an open copy (like the iPhone Home Screen
+// app, which can keep a cached page) notices a new deploy and reloads itself.
+const BUILD = String(Date.now());
+function versionJson(): Plugin {
+  return { name: "version-json", apply: "build", generateBundle() { this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ build: BUILD }) }); } };
+}
+
 // BASE: "/ironman-703-plan/" for GitHub Pages; "./" for the offline demo build.
 export default defineConfig({
   base: process.env.BASE ?? "/ironman-703-plan/",
-  plugins: [react(), tailwindcss(), planJson()],
+  plugins: [react(), tailwindcss(), planJson(), versionJson()],
+  define: { __BUILD__: JSON.stringify(BUILD) },
 });
