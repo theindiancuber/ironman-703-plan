@@ -1,67 +1,71 @@
 # DESIGN.md: 70.3 Calgary
 
-A training log for two people racing IRONMAN 70.3 Calgary. The reference is an early LED fitness band:
-a near-black surface, one dot-matrix number, and a row of lights that fills from orange to green as you train.
-Take the feeling, not any brand.
+Two friends keeping each other moving toward a 70.3. Both wear a watch that already holds the plan and records
+the workouts, so this site is not the plan and not the logbook. It is the place you look to see **where you both
+stand, what movement is due today, and to say "did it"**.
 
-## Rules
-1. **Orange to green means progress and nothing else.** It appears only on the band.
-2. **The biggest thing on a screen is something training can change.** The countdown is one small line.
-3. **Every number comes from one function** (`src/lib/stats.ts`) and has words beside it.
-4. **Sport is an icon and a word**, never a colour.
-5. **Missed stays dark.** Words say it, not red. A passed session is "still open" until the week ends.
-6. **Menu, buttons and selection are neutral**: text colour on background.
-7. **Two faces.** Archivo condensed for names and numbers, Geist for the rest. Dot-matrix for the week percentage only.
-8. **No text under 4.5:1. No tap target under 44 px.**
-9. **Movement only follows something you did**, and finishes inside 0.7 s. Nothing moves with reduced motion on.
-10. **Today's session, its length and its button sit on the first phone screen.**
+## Feel
+Turn-of-the-millennium sport tech: a glossy black band with LED dots, a mirrored ruby-to-gold lens, white plastic
+and chrome, wide type leaning forward. Bright, light on its feet, a bit cheeky. *Get out there and move.*
+
+Not this: dark-mode grind, discipline slogans, streak guilt, "no excuses". Nothing on the site tells anyone off.
+
+Take the feeling of that era, never a brand: no borrowed names, logos, slogans or product shapes.
+
+## What goes where
+- **Today, first screen: three things.** The device (your number, a row of lights for each of you), the movement
+  that is due in one word (SWIM, RIDE, RUN, LIFT, REST) with roughly how long, and one button: "Did it".
+- **The plan is there when you look for it**, folded under "The plan for this one". It is never in the way.
+- **The other person is always in view.** Every band shows both of you. Nobody is ranked.
+- **Movement over prescription.** A swim on a swim day counts, whatever the session said. Garmin supplies the
+  numbers; one tap never invents them.
+- **Fold the rest** (`More`): check-in, other days, setup guides, milestones, the season chart.
 
 ## Layout
-- **One centre line.** Every page is a single column (680 px at most) in the middle of the window, on a phone
-  and on a laptop. Titles, the band, the session and its buttons are centred on it. Lists read left to right
-  inside the column.
-- **Every page starts the same way** (`PageHead`): one small context line, one title. Previous and next sit
-  either side of the title.
-- **Laptop and tablet:** one top bar. Mark on the left, sections in the middle, you on the right. No side rail.
-  **Phone:** a tab bar at the bottom.
-- **Two people are mirrored** about the centre line, side by side, with the same things in the same order.
-- **Today's first screen holds three things and nothing else:** the week's number and band, the session that
-  is due (sport, length, name), and one button to log it. It is sized to the window, so they sit in the middle
-  with room around them.
-- **Show the important part, fold the rest** (`More`). The full steps, the check-in, your teammate, the other
-  days, setup guides and trivia sit below the first screen or open on request.
-- Do not add side panels, cards in a second column, or anything that pulls the page to one side.
+- **One centre line.** Every page is a single column (680 px at most) in the middle of the window, phone and
+  laptop alike. Lists read left to right inside it.
+- **Every page starts the same way** (`PageHead`): a small context line and one wide title, with previous and
+  next either side. Today has no title: the device is the header.
+- **Laptop and tablet:** one glassy top bar. Mark left, sections centre, you right. **Phone:** a glassy tab bar.
+- Two people are mirrored about the centre line. No side panels, no second column.
+
+## The device (`src/components/Band.tsx`)
+A dark glossy capsule that looks the same in Paper and Night, so the lights are always bright on black.
+- 4 round lights per required session: 24 on Lean, 28 on Middle. Done lights 4, part done lights 2.
+- Lights fill from the left, red to yellow to green by position. Percentage = lit lights ÷ all lights.
+- Holiday week: anything logged lights all 4.
+- The dot-matrix number is lit ruby to gold and turns green only at 100%.
+- Each row says "2 of 6" in words. One screen reader label for the whole device.
 
 ## Colour
 | Token | Paper | Night | Use |
 |---|---|---|---|
-| `paper` | `#F1EEE8` | `#0B0B0A` | background |
-| `sheet` | `#E7E3DB` | `#151412` | hover and raised rows |
-| `ink` | `#12110F` | `#EEE9E0` | text, main button, filled data (16:1) |
-| `ink2` | `#57524A` | `#A39C90` | second text (6.7:1 and 7.2:1). There is no third grey |
-| `rule` | `#CFC9BD` | `#2B2A26` | hairlines |
-| `unlit` | `#D8D2C6` | `#262521` | lights that are off |
-| `miss` | `#8A8479` | `#67635A` | outlines and unfilled chart bars (3.2:1) |
-| `p0` `p1` `p2` | `#C9410B` `#8F6A00` `#237A38` | `#FF6A33` `#FFCE32` `#69E060` | the band, by position. `p2` also marks 100% |
+| `paper` | `#ECEEF1` | `#060709` | background: silver-white plastic, or black |
+| `sheet` | `#FFFFFF` | `#111317` | raised pills and hover rows |
+| `ink` | `#0B0C0E` | `#F4F6F8` | text and lit day marks |
+| `ink2` | `#4C545E` | `#9AA3AD` | second text (7:1 or better). No third grey |
+| `rule` | `#CCD1D7` | `#23272D` | hairlines and pill edges |
+| `unlit` | `#D3D7DC` | `#1D2025` | day marks that are off |
+| `iri` | ruby `#FF2A6D` → orange `#FF5A1F` → gold `#FFB703` → `#FFE66D` | same | the lens gradient: the main button, the current tab, the number. Text on it is `#0B0C0E` |
+| device lights | `#FF3B30` → `#FFD60A` → `#34E36E` | same | progress, only inside the device |
 
-## The band (`src/components/Band.tsx`)
-- 4 lights per required session: 24 on Lean, 28 on Middle. Done lights 4, part done lights 2.
-- Fills from the left. Percentage = lit lights ÷ all lights, so the lights and the number always agree.
-- Holiday week: any logged version lights all 4.
-- The bonus run is a separate small marker. The band never passes 100%.
-- The number turns green only at 100%. The words ("2 of 6 sessions done") are always beside it.
-- One screen reader label per band.
-
-## Session marks (`STATES` in `src/lib/stats.ts`)
-✓ done · ◐ part done · ● today · ○ still open · – skipped · × not done · + bonus · · later.
-Rows, keys and screen reader text all read from that one list.
+Colour appears in three places only: the device, the main button, and the marker for where you are.
+Sports are an icon and a word. Missed is simply dark.
 
 ## Type
-- **Names and headings:** Archivo Variable, `wdth 62`, weight 800, sentence case.
-- **Body:** Geist 15 to 16 px. **Labels:** Geist 600, 12 px, caps.
-- No serif. No monospace.
+- **Display** (`.disp`, `.num`): Archivo Variable italic, width 125, weight 800, caps. The movement word, page
+  titles, bib numbers. Short words only.
+- **Everything else:** Geist. Labels are Geist 600, 12 px, caps.
 
-## Don't
-- No emoji, confetti, glow or gradient text.
-- No colour on the menu, buttons, sport icons or missed sessions.
-- No ranking of one person against the other. Team shows a shared band.
+## Day marks (`src/components/Led.tsx`)
+One small light per session: lit (done), half (part done), a ring (today), dark (everything else).
+The words behind them, for screen readers, come from `STATES` in `src/lib/stats.ts`.
+
+## Voice
+Short, warm, forward. "Did it." "Done. Nice one." "Some of it. Still counts." "Skipped. On to the next one."
+"Nothing in the last two weeks. Go get one." Never: grind, lock in, no excuses, behind, failed.
+
+## Rules that do not bend
+- Every number comes from `src/lib/stats.ts` and has words beside it.
+- No text under 4.5:1. No tap target under 44 px.
+- Movement only follows something you did, inside 0.7 s, and stops with reduced motion on.

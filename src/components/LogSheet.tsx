@@ -63,7 +63,7 @@ function Form({ target, onClose }: { target: LogTarget; onClose: () => void }) {
     try {
       await backend.saveWorkout({ id: e?.id, date, sport, planned_sid, status, distance_m, duration_s: skipped || isNaN(m) ? null : Math.round(m * 60), rpe: skipped ? null : rpe, feel, notes: notes.trim() || null });
       await reload();
-      if (skipped) toast("Logged as skipped.", "No guilt. Next session.");
+      if (skipped) toast("Skipped.", "No guilt. On to the next one.");
       else if (e) toast("Updated.");
       else if (!direct) toast("Saved.", match && count ? `Counts as ${matchDay} ${match.s.t.toLowerCase()}.` : "Logged as an extra.");
       onClose();
@@ -84,7 +84,7 @@ function Form({ target, onClose }: { target: LogTarget; onClose: () => void }) {
       )}
       {!s && !direct && (
         <Group label="Sport"><div className="flex flex-wrap gap-2">{SPORTS.map((x) => (
-          <button key={x} type="button" aria-pressed={sport === x} onClick={() => setSport(x)} className={`flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold ${sport === x ? "border-ink bg-ink text-paper" : "border-ink2 text-ink2"}`}><SportIcon sport={x} size={18} />{SPORT[x].label}</button>
+          <button key={x} type="button" aria-pressed={sport === x} onClick={() => setSport(x)} className={`flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold ${sport === x ? "border-ink bg-ink text-paper" : "border-rule bg-sheet text-ink2"}`}><SportIcon sport={x} size={18} />{SPORT[x].label}</button>
         ))}</div></Group>
       )}
       {!skipped && (
@@ -93,7 +93,7 @@ function Form({ target, onClose }: { target: LogTarget; onClose: () => void }) {
             {hasDist && <Field label={metres ? "Distance · m" : "Distance · km"}><input inputMode="decimal" value={dist} onChange={(x) => { setDist(x.target.value); setTouched(true); }} placeholder={metres ? "800" : "21.5"} className={`${inp} num !text-5xl`} /></Field>}
             <Field label="Time · min"><input inputMode="numeric" value={mins} onChange={(x) => { setMins(x.target.value); setTouched(true); }} placeholder="45" className={`${inp} num !text-5xl`} /></Field>
           </div>
-          {metres && <div className="-mt-3 flex flex-wrap gap-2" role="group" aria-label="Quick distances">{[...new Set([200, 400, s?.distM ?? 750, 1000, 1500, 1900])].sort((a, b) => a - b).map((v) => <button key={v} type="button" onClick={() => { setDist(String(v)); setTouched(true); }} className="min-h-11 rounded-full border border-ink2 px-3.5 text-[13px] text-ink2 tab">{v.toLocaleString()} m</button>)}</div>}
+          {metres && <div className="-mt-3 flex flex-wrap gap-2" role="group" aria-label="Quick distances">{[...new Set([200, 400, s?.distM ?? 750, 1000, 1500, 1900])].sort((a, b) => a - b).map((v) => <button key={v} type="button" onClick={() => { setDist(String(v)); setTouched(true); }} className="btn-chrome min-h-11 rounded-full px-3.5 text-[13px] text-ink2 tab">{v.toLocaleString()} m</button>)}</div>}
           <Field label={rpe ? `Effort · ${rpe} of 10 · ${EFFORT[rpe]}` : "Effort · not set, slide to set"}><input type="range" min={1} max={10} value={rpe ?? 5} onChange={(x) => setRpe(+x.target.value)} onPointerDown={() => rpe ?? setRpe(5)} className={`h-11 w-full ${rpe ? "" : "opacity-50"}`} aria-label="Effort from 1 to 10" aria-valuetext={rpe ? `${rpe} of 10, ${EFFORT[rpe]}` : "not set"} /></Field>
         </>
       )}
@@ -104,7 +104,7 @@ function Form({ target, onClose }: { target: LogTarget; onClose: () => void }) {
         <label className="flex min-h-11 items-center gap-3 text-[15px]"><input type="checkbox" checked={count} onChange={(x) => setCount(x.target.checked)} className="size-5 accent-[var(--ink)]" /><span>Count it as {matchDay} <b className="font-semibold">{match.s.t.toLowerCase()}</b></span></label>
       )}
       <div className="flex gap-3 pt-1">
-        {e && <button type="button" onClick={del} className="grid size-13 shrink-0 place-items-center rounded-full border border-ink2" aria-label="Delete workout"><Trash2 size={18} /></button>}
+        {e && <button type="button" onClick={del} className="btn-chrome grid size-13 shrink-0 place-items-center rounded-full" aria-label="Delete workout"><Trash2 size={18} /></button>}
         <button type="button" disabled={busy} onClick={save} className={`${btnPrimary} flex-1`}>{busy ? "Saving…" : e ? "Save changes" : "Save workout"}</button>
       </div>
     </div>

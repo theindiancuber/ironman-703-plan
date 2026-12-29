@@ -30,7 +30,7 @@ export function Me() {
     try { await backend.saveLevel(l); await reload(); toast(`Plan set to ${l === "lean" ? "Lean" : "Middle"}.`); } catch (e) { toast("Couldn't change the plan.", "Check your connection and try again."); console.error(e); }
   }
   const row = (on: boolean) => `hair grid min-h-14 w-full grid-cols-[1fr_auto] items-center gap-4 py-3 text-left first:border-t-0 ${on ? "" : "text-ink2 hover:text-ink"}`;
-  const mark = (on: boolean) => <span className={`grid size-5 place-items-center rounded-full border-2 ${on ? "border-ink" : "border-miss"}`}>{on && <span className="size-2.5 rounded-full bg-ink" />}</span>;
+  const mark = (on: boolean) => <span className={`grid size-5 place-items-center rounded-full border-2 ${on ? "border-ink" : "border-miss"}`}>{on && <span className="iri size-2.5 rounded-full" />}</span>;
   return (
     <>
       <PageHead label={`Bib ${BIB[me]} · settings`} title={me} />

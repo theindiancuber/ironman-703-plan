@@ -3,9 +3,9 @@ import { ChevronDown, X } from "lucide-react";
 import type { Sport } from "../lib/plan";
 import type { Person } from "../lib/types";
 
-// Buttons are neutral. Colour belongs to the band.
-export const btnPrimary = "inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-ink px-6 font-semibold text-paper transition active:scale-[.98] disabled:opacity-50";
-export const btnSecondary = "inline-flex min-h-13 items-center justify-center gap-2 rounded-full border border-ink2 px-5 font-semibold transition active:scale-[.98] disabled:opacity-50";
+// One glossy lens-coloured pill for the thing you came to do; chrome pills for everything else.
+export const btnPrimary = "btn-iri inline-flex min-h-13 items-center justify-center gap-2 rounded-full px-7 text-[17px] font-semibold transition active:scale-[.97] disabled:opacity-50";
+export const btnSecondary = "btn-chrome inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-semibold transition active:scale-[.97] disabled:opacity-50";
 export const btnQuiet = "inline-flex min-h-11 items-center gap-1.5 font-medium text-ink2 underline underline-offset-4 hover:text-ink";
 
 export const Label = ({ children, className = "" }: { children: ReactNode; className?: string }) => <div className={`label ${className}`}>{children}</div>;
@@ -26,7 +26,7 @@ export const SportIcon = ({ sport, size = 20 }: { sport: Sport; size?: number })
 export const BIB: Record<Person, string> = { Parth: "703", Stefano: "704" };
 /** A small name tag: bib number and name. The full bib is saved for race week. */
 export const Tag = ({ p, you }: { p: Person; you?: boolean }) => (
-  <span className="inline-flex items-baseline gap-2"><span className="num text-[22px]">{BIB[p]}</span><span className="text-[15px] font-semibold uppercase tracking-[.1em]">{you ? "You" : p}</span></span>
+  <span className="inline-flex items-baseline gap-2"><span className="num text-[20px]">{BIB[p]}</span><span className="text-[15px] font-semibold uppercase tracking-[.1em]">{you ? "You" : p}</span></span>
 );
 
 /** Five-step scale labelled with words. Arrow keys move the choice. */
@@ -38,7 +38,7 @@ export function Scale({ value, onChange, words, label, cols = 5 }: { value: numb
     onChange(Math.min(words.length, Math.max(1, (value ?? (step > 0 ? 0 : words.length + 1)) + step)));
   };
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={key} className="grid overflow-hidden rounded-full border border-ink2" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+    <div role="radiogroup" aria-label={label} onKeyDown={key} className="grid overflow-hidden rounded-full border border-rule bg-sheet" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
       {words.map((w, i) => {
         const on = value === i + 1;
         return <button key={i} type="button" role="radio" aria-checked={on} tabIndex={on || (value == null && i === 0) ? 0 : -1} onClick={() => onChange(i + 1)} className={`min-h-11 border-l border-rule px-1 text-[13px] font-medium first:border-l-0 ${on ? "bg-ink text-paper" : "text-ink2 hover:text-ink"}`}>{w}</button>;
@@ -53,7 +53,7 @@ export function PageHead({ label, title, prev, next, children }: { label: ReactN
   return (
     <header className="pt-6 text-center md:pt-12">
       <Label>{label}</Label>
-      <div className="mt-2 grid grid-cols-[44px_1fr_44px] items-center gap-2"><span>{prev}</span><h1 className="cond text-[34px] md:text-[48px]">{title}</h1><span>{next}</span></div>
+      <div className="mt-2 grid grid-cols-[44px_1fr_44px] items-center gap-2"><span>{prev}</span><h1 className="disp text-[30px] md:text-[44px]">{title}</h1><span>{next}</span></div>
       {children}
     </header>
   );
@@ -106,10 +106,10 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center" role="dialog" aria-modal aria-label={title}>
       <div className="fade absolute inset-0 bg-black/55" onClick={onClose} />
-      <div ref={box} tabIndex={-1} className="sheet-in relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[14px] border-t border-rule bg-paper px-5 pb-safe pt-4 outline-none md:max-w-xl md:rounded-[14px] md:border md:p-8">
+      <div ref={box} tabIndex={-1} className="sheet-in relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] border-t border-rule bg-paper px-5 pb-safe pt-5 outline-none md:max-w-xl md:rounded-[28px] md:border md:p-8">
         <div className="mb-5 flex items-start justify-between gap-3">
-          <h2 className="cond text-[34px]">{title}</h2>
-          <button type="button" onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-full border border-ink2" aria-label="Close"><X size={18} /></button>
+          <h2 className="disp text-[24px] md:text-[28px]">{title}</h2>
+          <button type="button" onClick={onClose} className="btn-chrome grid size-11 shrink-0 place-items-center rounded-full" aria-label="Close"><X size={18} /></button>
         </div>
         {children}
       </div>
@@ -125,7 +125,7 @@ export function Toaster() {
   useEffect(() => { if (!m) return; const id = setTimeout(() => setM(null), 4200); return () => clearTimeout(id); }, [m]);
   if (!m) return null;
   return (
-    <div key={m.k} role="status" className="fade fixed inset-x-4 bottom-20 z-[60] mx-auto max-w-md rounded-[14px] bg-ink px-5 py-4 text-paper md:bottom-8">
+    <div key={m.k} role="status" className="fade fixed inset-x-4 bottom-20 z-[60] mx-auto max-w-md rounded-[22px] bg-ink px-5 py-4 text-paper md:bottom-8">
       <div className="text-[17px] font-semibold">{m.t}</div>{m.sub && <div className="mt-0.5 text-[14px] opacity-80">{m.sub}</div>}
     </div>
   );

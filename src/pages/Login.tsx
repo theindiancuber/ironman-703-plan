@@ -33,8 +33,8 @@ export function Login() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-10">
       <Label className="text-center">IRONMAN 70.3 · Calgary · 25 Jul 2027</Label>
-      <div className="num mt-6 text-center text-[140px]">{daysToRace()}</div>
-      <h1 className="cond mt-3 text-center text-[36px]">days to go<br /><span className="text-ink2">Sign in to train</span></h1>
+      <div className="num mt-6 text-center text-[112px]">{daysToRace()}</div>
+      <h1 className="disp mt-4 text-center text-[26px]">days to go<br /><span className="text-ink2">Sign in and get moving</span></h1>
       {!sent ? (
         <form onSubmit={signIn} className="mt-10 space-y-6">
           <label className="block"><Label className="mb-1">Team email</Label><input type="email" name="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inp} /></label>
@@ -60,7 +60,7 @@ export function NotInvited({ email, onOut }: { email: string; onOut: () => void 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
       <Label>Access</Label>
-      <h1 className="cond mt-3 text-[44px]">Not on the team list</h1>
+      <h1 className="disp mt-3 text-[30px]">Not on the team list</h1>
       <p className="mt-3 text-ink2">{email} isn't invited. Ask Parth to add you.</p>
       <button onClick={onOut} className="mt-8 min-h-11 self-start rounded-full border border-ink2 px-5 py-3 font-semibold">Sign out</button>
     </div>

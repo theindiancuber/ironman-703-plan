@@ -2,51 +2,49 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useStore } from "../lib/store";
 import { addDays, fmt, mondayOf, today } from "../lib/dates";
 import { day, phase, WEEKS, LIGHT } from "../lib/plan";
-import { daysToRace, logFor, sessionState, STATES, weekSummary } from "../lib/stats";
+import { daysToRace, mine, sessionState, STATES, weekSummary } from "../lib/stats";
 import { go } from "../lib/router";
-import { SessionDetails, SessionHero, figures } from "../components/SessionCard";
+import { SessionDetails, SessionHero } from "../components/SessionCard";
 import { CheckinCard } from "../components/CheckinCard";
-import { WeekBand } from "../components/Band";
+import { Device } from "../components/Band";
+import { Led } from "../components/Led";
 import { Label, More, btnQuiet, navBtn } from "../components/ui";
-import { PEOPLE } from "../lib/types";
+import { PEOPLE, type Person } from "../lib/types";
+import { SPORT } from "../lib/fun";
 import type { LogTarget } from "../components/LogSheet";
 
-/** Three things first: your progress, what is due, and the button to log it. Everything else waits below. */
+/** First screen: the two of you on the band, the movement that is due, and one button. Everything else waits below. */
 export function Today({ date, onLog }: { date: string; onLog: (t: LogTarget) => void }) {
   const { me, data } = useStore();
   const x = day(date, me), t = today(), isT = date === t, monday = mondayOf(date);
-  const sum = weekSummary(data, me, monday), left = daysToRace();
-  const when = fmt(date, { weekday: "long", day: "numeric", month: "long" });
+  const left = daysToRace(), when = fmt(date, { weekday: "long", day: "numeric", month: "long" });
   const checked = data.checkins.some((c) => c.person === me && c.date === date && c.sleep != null && c.energy != null && c.soreness != null && c.mood != null);
-  const mates = PEOPLE.filter((p) => p !== me);
+  const people = [...PEOPLE].sort((a) => (a === me ? -1 : 1));
+  // What each of you did on this day, in a word: the nudge that keeps you both honest.
+  const note = (p: Person) => { const w = mine(data, p).filter((o) => o.date === date && o.status !== "skipped").pop(); return w ? `${SPORT[w.sport].verb.toLowerCase()} ${isT ? "today" : "that day"}` : undefined; };
+  const rows = people.map((p) => ({ name: p === me ? "You" : p, note: note(p), sum: weekSummary(data, p, monday) }));
   return (
     <>
       <h1 className="sr-only">{isT ? "Today" : when}</h1>
 
-      {/* The first screen. Sized to the window, so the progress and the session sit in the middle with room around them. */}
-      <div className="flex min-h-[calc(100dvh-11rem)] flex-col justify-center gap-14 py-10 md:min-h-[calc(100dvh-9rem)] md:gap-20 md:py-14">
-        {sum.total > 0 && <section aria-label="This week"><WeekBand sum={sum} sub={sum.holiday ? "holiday week, anything counts" : sum.open ? `${sum.open} still open` : undefined} /></section>}
+      {/* Sized to the window, so the band and the movement sit in the middle with room around them. */}
+      <div className="hero">
+        {rows[0].sum.total > 0 && <Device rows={rows} hero />}
 
         <section aria-label={isT ? "Due today" : when}>
           {!isT && <Label className="mb-4 text-center">{when}</Label>}
           <div className="space-y-16">{x.ss.map((s) => <SessionHero key={s.sid} date={date} s={s} onLog={onLog} />)}</div>
-          {x.pre && <Rest title="Not started yet" text="The plan starts Monday, December 14." />}
-          {x.post && <Rest title="Season complete" text="70.3 finishers. Both of you." />}
-          {!x.pre && !x.post && x.ss.length === 0 && <Rest title="Rest day" text={x.free || "Recovery is training too. Sleep, eat well, stretch."} />}
+          {x.pre && <Rest title="Soon" text="The plan starts Monday, December 14." />}
+          {x.post && <Rest title="Done" text="70.3 finishers. Both of you." />}
+          {!x.pre && !x.post && x.ss.length === 0 && <Rest title="Rest" text={x.free || "Nothing due. Sleep, eat well, stretch."} />}
           {!isT && <div className="mt-4 text-center"><button onClick={() => go("today")} className={`${btnQuiet} mx-auto !no-underline`}>Back to today</button></div>}
         </section>
       </div>
 
-      {/* Below the first screen: there when wanted, out of the way when not. */}
+      {/* Below the first screen: the plan and the rest, for when you go looking. */}
       <div className="mx-auto max-w-[520px] border-t border-rule">
-        {x.ss.map((s) => <More key={s.sid} row label={x.ss.length > 1 ? `Full session: ${s.t}` : "Full session"} hint={x.flex ? "the minimum version counts" : undefined}><SessionDetails date={date} s={s} /></More>)}
+        {x.ss.map((s) => <More key={s.sid} row label={x.ss.length > 1 ? `The plan: ${s.t}` : "The plan for this one"} hint={x.flex ? "holiday week, the minimum counts" : undefined}><SessionDetails date={date} s={s} /></More>)}
         {isT && <More row label="Check-in" hint={checked ? "saved for today" : "ten seconds"}><CheckinCard date={date} /></More>}
-        {x.ss.length > 0 && mates.map((p) => {
-          const s = day(date, p).ss[0]; if (!s) return null;
-          const w = logFor(data, p, date, s.sid), st = sessionState(data, p, date, s);
-          if (st === "none") return null;
-          return <div key={p} className="hair flex min-h-12 items-center justify-between gap-4 py-2"><span className="font-medium">{p}</span><span className="text-right text-[14px] text-ink2">{w ? (w.status === "skipped" ? "Skipped this one" : `${STATES[w.status].label} · ${figures(w)}`) : STATES[st].label}</span></div>;
-        })}
         <div className="hair py-2">
           {/* On a phone the seven days need the full width; the arrows join them from tablet up. */}
           <div className="items-center gap-1 sm:grid sm:grid-cols-[44px_1fr_44px]">
@@ -55,14 +53,14 @@ export function Today({ date, onLog }: { date: string; onLog: (t: LogTarget) => 
             <button onClick={() => go("today", { d: addDays(date, 1) })} className={`${navBtn} max-sm:hidden`} aria-label="Next day"><ArrowRight size={18} /></button>
           </div>
         </div>
-        {date <= t && <button onClick={() => onLog({ date })} className="hair flex min-h-12 w-full items-center justify-between py-2 text-left font-medium hover:bg-sheet"><span>Log an extra workout</span><span className="text-ink2" aria-hidden>+</span></button>}
+        {date <= t && <button onClick={() => onLog({ date })} className="hair flex min-h-12 w-full items-center justify-between py-2 text-left font-medium hover:bg-sheet"><span>Did something else?</span><span className="text-ink2" aria-hidden>+</span></button>}
         <Label className="hair pt-5 text-center">{x.w ? `Week ${x.w} of ${WEEKS} · ${phase(x.w).n}${LIGHT.has(x.w) ? " · lighter week" : ""}` : x.pre ? "Before the plan" : "After the race"} · {left === 0 ? "race day is here" : `${left} ${left === 1 ? "day" : "days"} to go`}</Label>
       </div>
     </>
   );
 }
 
-/** The week, one mark per day. A tap goes to that day. */
+/** The week, one light per day. A tap goes to that day. */
 function DayMarks({ monday, date }: { monday: string; date: string }) {
   const { data, me } = useStore();
   return (
@@ -72,8 +70,8 @@ function DayMarks({ monday, date }: { monday: string; date: string }) {
         const name = fmt(d, { weekday: "long" });
         return (
           <button key={d} onClick={() => go("today", { d })} aria-current={d === date ? "date" : undefined} aria-label={`${name}: ${s ? `${s.t}, ${STATES[st].label || "info"}` : "rest day"}`}
-            className={`flex min-h-11 flex-col items-center justify-center rounded-md text-[11px] font-semibold tracking-wider hover:bg-sheet ${d === date ? "text-ink" : "text-ink2"}`}>
-            <span className="h-[18px] text-[14px] leading-[18px] text-ink">{s ? STATES[st].mark : "·"}</span>
+            className={`flex min-h-12 flex-col items-center justify-center gap-1.5 rounded-xl text-[11px] font-semibold tracking-wider hover:bg-sheet ${d === date ? "text-ink" : "text-ink2"}`}>
+            <Led state={st} />
             <span className={d === date ? "border-b-2 border-ink" : "border-b-2 border-transparent"}>{name[0]}</span>
           </button>
         );
@@ -82,5 +80,5 @@ function DayMarks({ monday, date }: { monday: string; date: string }) {
   );
 }
 function Rest({ title, text }: { title: string; text: string }) {
-  return <div className="text-center"><h2 className="cond text-[44px] md:text-[68px]">{title}</h2><p className="mx-auto mt-4 max-w-md text-ink2">{text}</p></div>;
+  return <div className="text-center"><h2 className="disp hero-word">{title}</h2><p className="mx-auto mt-4 max-w-md text-ink2">{text}</p></div>;
 }

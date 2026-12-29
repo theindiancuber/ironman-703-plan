@@ -22,10 +22,10 @@ export function Profile({ week }: { week: number }) {
           const pct = w <= cur ? weekSummary(data, me, addDays(START, i * 7)).pct : 0;
           return (
             <span key={w} className="relative h-full flex-1">
-              <span className="absolute inset-x-0 bottom-0 block bg-miss" style={{ height: `${Math.max(h, 6)}%` }}>
-                <span className="absolute inset-x-0 bottom-0 block bg-ink" style={{ height: `${pct}%` }} />
+              <span className="absolute inset-x-0 bottom-0 block overflow-hidden rounded-full bg-miss" style={{ height: `${Math.max(h, 8)}%` }}>
+                <span className="absolute inset-x-0 bottom-0 block rounded-full bg-ink" style={{ height: `${pct}%` }} />
               </span>
-              {w === week && <span className="absolute inset-x-0 -bottom-[7px] block h-[3px] bg-ink" />}
+              {w === week && <span className="iri absolute inset-x-0 -bottom-[8px] block h-[4px] rounded-full" />}
             </span>
           );
         })}
