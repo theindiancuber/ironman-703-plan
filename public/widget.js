@@ -86,7 +86,8 @@ function model(plan, sum, t) {
     const any = d ? d.sessions.some((s) => done(x, s.sid)) : false;
     const all = req.length > 0 && req.every((s) => done(x, s.sid));
     if (!flex) { for (const s of req) { if (x < t || done(x, s.sid)) plan_n++; if (done(x, s.sid)) done_n++; } }
-    days.push({ date: x, rest: req.length === 0, done: all || (flex && any), part: any && !all, today: x === t, past: x < t });
+    const ss = d ? d.sessions.filter((s) => s.sport !== "other" || s.race).map((s) => ({ t: s.t, min: s.min, done: done(x, s.sid), bonus: !required(s, lv) && !s.race })) : [];
+    days.push({ date: x, rest: req.length === 0, done: all || (flex && any), part: any && !all, today: x === t, past: x < t, ss });
   }
   const week = td ? td.week : (plan.days.find((d) => d.date >= mon) || {}).week;
   const left = Math.max(0, Math.round((P(RACE) - P(t)) / 864e5));
@@ -146,8 +147,8 @@ function build(fam, m, sum, err) {
   w.setPadding(14, 16, 14, 16);
   if (!big) {
     text(w, "70.3 CALGARY", label(), C.ink3);
-    const n = w.addStack(); n.bottomAlignContent(); n.spacing = 4;
-    text(n, String(m.left), num(44), C.ink); text(n, "days", label(11), C.ink3);
+    text(w, String(m.left), num(44), C.ink);
+    text(w, "days to go", label(10), C.ink3);
     w.addSpacer();
     if (m.today.length) for (const s of m.today.slice(0, 2)) sessionLine(w, s, 13);
     else text(w, "Rest day", Font.mediumSystemFont(13), C.ink2);
@@ -156,27 +157,59 @@ function build(fam, m, sum, err) {
     return w;
   }
 
+  if (fam === "large") {
+    const top = w.addStack(); top.bottomAlignContent();
+    const l = top.addStack(); l.layoutVertically();
+    text(l, "70.3 CALGARY", label(), C.ink3);
+    text(l, String(m.left), num(64), C.ink);
+    text(l, "days to go", label(11), C.ink3);
+    top.addSpacer();
+    text(top, m.flex ? "Holiday week" : `Week ${m.week} · ${m.done_n} of ${m.plan_n}`, Font.mediumSystemFont(13), C.ink2);
+    w.addSpacer(10);
+    const DOW = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+    m.days.forEach((d, i) => {
+      const row = w.addStack(); row.centerAlignContent(); row.spacing = 8;
+      const dl = row.addStack(); dl.size = new Size(34, 0);
+      text(dl, DOW[i], label(11), d.today ? C.signal : C.ink3);
+      const s = d.ss[0];
+      if (!s) text(row, "Rest", Font.systemFont(14), C.ink3);
+      else {
+        text(row, s.t, d.today ? Font.semiboldSystemFont(14) : Font.systemFont(14), s.done ? C.ink2 : C.ink);
+        if (s.min && !s.done) text(row, mins(s.min), Font.systemFont(12), C.ink3);
+      }
+      row.addSpacer();
+      if (s && s.done) {
+        const ck = SFSymbol.named("checkmark.circle.fill"); ck.applyFont(Font.systemFont(15));
+        const im = row.addImage(ck.image); im.imageSize = new Size(15, 15); im.tintColor = C.good;
+      } else if (s && d.past && !s.bonus && !m.flex) text(row, "missed", Font.systemFont(11), C.ink3);
+      w.addSpacer(6);
+    });
+    w.addSpacer();
+    if (sum && sum.last_garmin) {
+      const g = new Date(sum.last_garmin);
+      text(w, `Garmin last sent a workout ${g.toLocaleDateString(undefined, { month: "short", day: "numeric" })}`, Font.systemFont(10), C.ink3);
+    }
+    return w;
+  }
+
+  // medium
   const top = w.addStack(); top.topAlignContent();
   const l = top.addStack(); l.layoutVertically();
   text(l, "70.3 CALGARY", label(), C.ink3);
-  const n = l.addStack(); n.bottomAlignContent(); n.spacing = 4;
-  text(n, String(m.left), num(56), C.ink); text(n, "days", label(12), C.ink3);
-  top.addSpacer();
-  const r = top.addStack(); r.layoutVertically(); r.size = new Size(170, 0);
+  text(l, String(m.left), num(52), C.ink);
+  text(l, "days to go", label(10), C.ink3);
+  top.addSpacer(16);
+  const r = top.addStack(); r.layoutVertically();
   text(r, "TODAY", label(), m.today.some((s) => !s.done) ? C.signal : C.ink3);
   r.addSpacer(4);
-  if (m.today.length) for (const s of m.today.slice(0, 3)) { sessionLine(r, s, 14); r.addSpacer(3); }
-  else text(r, "Rest day", Font.mediumSystemFont(14), C.ink2);
+  if (m.today.length) for (const s of m.today.slice(0, 2)) { sessionLine(r, s, 15); r.addSpacer(3); }
+  else text(r, "Rest day", Font.mediumSystemFont(15), C.ink2);
+  top.addSpacer();
   w.addSpacer();
   const b = w.addStack(); b.centerAlignContent();
-  dots(b, m.days, 11);
+  dots(b, m.days, 10);
   b.addSpacer();
-  text(b, m.flex ? "Holiday week: anything counts" : `Week ${m.week} · ${m.done_n} of ${m.plan_n} done`, Font.mediumSystemFont(12), C.ink2);
-  if (sum && sum.last_garmin) {
-    w.addSpacer(2);
-    const g = new Date(sum.last_garmin);
-    text(w, `Garmin last sent a workout ${g.toLocaleDateString(undefined, { month: "short", day: "numeric" })}`, Font.systemFont(10), C.ink3);
-  }
+  text(b, m.flex ? "Holiday week" : `Week ${m.week} · ${m.done_n} of ${m.plan_n}`, Font.mediumSystemFont(12), C.ink2);
   return w;
 }
 
