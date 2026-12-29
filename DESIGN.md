@@ -1,76 +1,51 @@
 # DESIGN.md: 70.3 Calgary
 
-A training log for two people racing IRONMAN 70.3 Calgary. It mixes three references from
-getdesign.md: the **race bib** (Nike, BMW M), the **training journal** (Oura, Claude) and the
-**instrument panel** (Linear, Vercel, Stripe).
-In one line: a race bib pinned to a paper training diary, read through a bike computer.
+A training log for two people racing IRONMAN 70.3 Calgary. The reference is an early LED fitness band:
+a near-black surface, one dot-matrix number, and a row of lights that fills from orange to green as you train.
+Take the feeling, not any brand.
 
-## Principles
-1. **The data is the decoration.** No gradients, glows, blobs or emoji. The one hero picture
-   is the season drawn as a course elevation profile, one bar per week.
-2. **One loud thing per screen.** Usually a single giant condensed numeral (days to go, a
-   distance). Everything else stays quiet.
-3. **Rules, not cards.** Sections are separated by 1px hairlines and whitespace. Cards
-   are only for things you can tap. No shadows anywhere.
-4. **Sentences, not labels.** Headlines are short sentences in serif with a full stop:
-   "Endurance swim, 900 m." Labels are small spaced capitals.
-5. **Signal orange is scarce.** It marks only the primary action and *today / now*. Never a
-   background band, never decoration.
+## Rules
+1. **Orange to green means progress and nothing else.** It appears only on the band.
+2. **The biggest thing on a screen is something training can change.** The countdown is one small line.
+3. **Every number comes from one function** (`src/lib/stats.ts`) and has words beside it.
+4. **Sport is an icon and a word**, never a colour.
+5. **Missed stays dark.** Words say it, not red. A passed session is "still open" until the week ends.
+6. **Menu, buttons and selection are neutral**: text colour on background.
+7. **Two faces.** Archivo condensed for names and numbers, Geist for the rest. Dot-matrix for the week percentage only.
+8. **No text under 4.5:1. No tap target under 44 px.**
+9. **Movement only follows something you did**, and finishes inside 0.7 s. Nothing moves with reduced motion on.
+10. **Today's session, its length and its button sit on the first phone screen.**
 
 ## Colour
-| Token | Light (paper) | Dark (night) | Use |
+| Token | Paper | Night | Use |
 |---|---|---|---|
-| `paper` | `#F2EDE4` | `#11100E` | canvas, the resting state |
-| `sheet` | `#FBF8F3` | `#1A1916` | tappable rows, inputs, sheets |
-| `ink` | `#16140F` | `#EEE9E0` | text, primary rules, filled data |
-| `ink-2` | `#5E584E` | `#A39C90` | secondary text |
-| `ink-3` | `#948C7F` | `#6E685F` | tertiary, captions |
-| `rule` | `#D8D0C2` | `#2C2A26` | hairlines |
-| `signal` | `#F0531C` | `#FF6A33` | primary action, today, "now" |
-| `swim` | `#2D6A8A` | `#5FA3C4` | lake. Data only |
-| `bike` | `#B8862B` | `#D9A84A` | prairie gold. Data only |
-| `run` | `#A9472F` | `#D7714F` | clay. Data only |
-| `lift` | `#5F6F52` | `#93A584` | olive. Data only |
-| `good` | `#2F7A4B` | `#5DBB7E` | done ticks |
+| `paper` | `#F1EEE8` | `#0B0B0A` | background |
+| `sheet` | `#E7E3DB` | `#151412` | hover and raised rows |
+| `ink` | `#12110F` | `#EEE9E0` | text, main button, filled data (16:1) |
+| `ink2` | `#57524A` | `#A39C90` | second text (6.7:1 and 7.2:1). There is no third grey |
+| `rule` | `#CFC9BD` | `#2B2A26` | hairlines |
+| `unlit` | `#D8D2C6` | `#262521` | lights that are off |
+| `miss` | `#8A8479` | `#67635A` | outlines and unfilled chart bars (3.2:1) |
+| `p0` `p1` `p2` | `#C9410B` `#8F6A00` `#237A38` | `#FF6A33` `#FFCE32` `#69E060` | the band, by position. `p2` also marks 100% |
 
-Sport colours never fill buttons or bands. They appear as dots, bars and thin keylines.
+## The band (`src/components/Band.tsx`)
+- 4 lights per required session: 24 on Lean, 28 on Middle. Done lights 4, part done lights 2.
+- Fills from the left. Percentage = lit lights ÷ all lights, so the lights and the number always agree.
+- Holiday week: any logged version lights all 4.
+- The bonus run is a separate small marker. The band never passes 100%.
+- The number turns green only at 100%. The words ("2 of 6 sessions done") are always beside it.
+- One screen reader label per band.
+
+## Session marks (`STATES` in `src/lib/stats.ts`)
+✓ done · ◐ part done · ● today · ○ still open · – skipped · × not done · + bonus · · later.
+Rows, keys and screen reader text all read from that one list.
 
 ## Type
-- **Numerals:** Archivo Variable, `wdth 62`, weight 800, tracking -0.02em, line-height .82.
-  Only for big numbers (countdown, distances, bib numbers). Never for words.
-- **Headlines:** Instrument Serif 400 (never bold), line-height 1.05, tracking -0.01em.
-  Sentence case with a full stop.
-- **Body:** Geist Variable 400/500, 16px, line-height 1.5. Weight 600 only for names.
-- **Labels:** Geist 500, 11.5px, CAPS, tracking +0.1em. No monospace anywhere: it reads as
-  code, not sport.
-- **Data:** Geist with `tabular-nums`. The value is `ink` weight 500, the unit is `ink-3`
-  ("16.1 km  47 min  RPE 5"). Spacing separates items, not dots.
-
-## Alignment
-- One left edge per column. Big numerals get -0.05em so the ink lines up with the text above.
-- Rows stack (who and figures on one line, title below, note below) rather than squeeze into
-  columns. Figures sit flush right.
-- Two columns only from 1280px. Below that, everything is one column.
-
-## Shape and space
-- Radius: pill (999px) for buttons and chips; 14px for tappable rows and sheets; 0 for bands.
-- Spacing: a 4px base; sections 40px apart on phones, 64px on laptops.
-- Hairlines: 1px `rule`. Primary section rule: 2px `ink` (the "start line").
-
-## Components
-- **Primary button:** `signal` pill, white text, 52px tall, sentence-case label. One per view.
-- **Secondary button:** transparent, 1px `ink` border, pill.
-- **Row:** full-width, hairline above, caps label left, value right, 56px minimum.
-- **Bib:** `sheet` card with four punched corner dots, giant numeral, name in spaced caps.
-- **Scale input:** five equal segments labelled with words, not emoji.
-- **Finish stamp:** a circular small-caps stamp ("DONE · 20 JAN") rotated −8°, in `good`. It shows on a logged session.
-
-## Motion
-Short and mechanical: 160ms ease-out on state changes; the stamp lands with a 220ms scale from 1.4 to 1.
-Everything is off under `prefers-reduced-motion`.
+- **Names and headings:** Archivo Variable, `wdth 62`, weight 800, sentence case.
+- **Body:** Geist 15 to 16 px. **Labels:** Geist 600, 12 px, caps.
+- No serif. No monospace.
 
 ## Don't
-- No emoji in the interface. No confetti. No gradient text. No glassmorphism.
-- No icon in a coloured rounded square. Icons are 18px line icons in `ink-2`, or none at all.
-- No more than one signal-orange element per view (the today marker excepted).
-- No pure black or pure white surfaces.
+- No emoji, confetti, glow or gradient text.
+- No colour on the menu, buttons, sport icons or missed sessions.
+- No ranking of one person against the other. Team shows a shared band.

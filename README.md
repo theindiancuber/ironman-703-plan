@@ -8,10 +8,16 @@ Sign in with an emailed link or code; only invited emails can see anything.
 npm install
 npm run dev
 ```
-Add `?demo` to the URL for fake data with no login.
+Add `?demo` to the URL for fake data with no login. Without it, the local site talks to the **live** database.
+`?demo&today=2027-03-01` sets the date, in the demo only.
+
+```bash
+npm test        # the counting rules, checked against the Home Screen widget too
+```
 
 ## How it's built
 - `src/`: React + Vite + Tailwind app. `src/lib/plan.ts` is the training plan.
+- `src/lib/stats.ts`: every count, percentage and session state. `public/widget.js` repeats the week rules, and `tests/widget.test.js` fails if the two disagree.
 - `supabase/migrations/`: database setup (login allowlist, workouts, check-ins). Applied in Supabase.
 - `.github/workflows/deploy.yml`: builds and deploys to GitHub Pages on every push to `main`.
 - `tools/garmin/`: puts the plan on a Garmin watch and pulls training data back. See its README.
@@ -41,3 +47,15 @@ The site, the widget and `garmin703 push`/`sync` all apply these rows. Every ins
 `supabase/functions/calendar` serves a private ICS feed per person (`?k=` key made in Settings > Calendar),
 with that person's adjustments and session times (`public.calendar_feeds`, see `2026-12-29_calendar-feed.sql`).
 Deploy it with JWT verification off: calendar apps can't send a login, so the key is the check.
+
+## How a week is counted
+- The total is every required session in the week (6 on Lean, 7 on Middle), whatever day it is.
+- Done lights 4 lights on the band, part done lights 2. The percentage is lit lights ÷ all lights.
+- Holiday weeks (2 and 3): any logged version counts in full, and nothing is marked open.
+- A workout with no plan link counts for an open session of the same sport in the same week (a moved session).
+- A Garmin copy of a session already logged by hand is shown and counted once.
+
+## Database changes waiting to be applied
+`supabase/migrations/2026-12-29_garmin-keeps-your-edits.sql` stops the Garmin sync from overwriting notes and
+edits, and keeps deleted Garmin workouts deleted. It was tested on a local Postgres with made-up rows and is
+**not applied** to the live database. Until it is, the log form warns that a sync can replace edits.
