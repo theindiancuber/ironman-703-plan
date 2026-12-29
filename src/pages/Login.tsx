@@ -3,25 +3,31 @@ import { sb } from "../lib/supabase";
 import { daysToRace } from "../lib/stats";
 import { Label, btnPrimary, btnQuiet } from "../components/ui";
 
+// A Home Screen web app on iPhone keeps its own storage, separate from Safari. An emailed link
+// opens in Safari, so it signs in Safari, not the Home Screen app. A password typed here signs in
+// here, and the session then stays on this device until you sign out.
+const standalone = () => matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+
 export function Login() {
   const [email, setEmail] = useState("");
+  const [pw, setPw] = useState("");
   const [sent, setSent] = useState(false);
-  const [code, setCode] = useState("");
-  const [useCode, setUseCode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const clean = email.trim().toLowerCase();
-  async function send(e: React.FormEvent) {
+  const app = standalone();
+  async function signIn(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr("");
+    const { error } = await sb.auth.signInWithPassword({ email: clean, password: pw });
+    setBusy(false);
+    if (error) setErr(/invalid/i.test(error.message) ? "That email and password don't match. No password yet? Use the link below once, then set one in Settings." : error.message);
+  }
+  async function send() {
+    if (!clean) { setErr("Type your team email first."); return; }
+    setBusy(true); setErr("");
     const { error } = await sb.auth.signInWithOtp({ email: clean, options: { emailRedirectTo: location.origin + location.pathname } });
     setBusy(false);
-    if (error) setErr(/invite|signups|403/i.test(error.message) ? "That email isn't on the team list." : error.message); else setSent(true);
-  }
-  async function verify(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true); setErr("");
-    const { error } = await sb.auth.verifyOtp({ email: clean, token: code.trim(), type: "email" });
-    setBusy(false);
-    if (error) setErr("That code didn't work. Check it, or ask for a new one.");
+    if (error) setErr(/invite|signups|403|not found/i.test(error.message) ? "That email isn't on the team list." : error.message); else setSent(true);
   }
   const inp = "w-full border-0 border-b border-ink bg-transparent px-0 py-3 text-xl outline-none placeholder:text-ink3 focus:border-signal";
   return (
@@ -30,20 +36,21 @@ export function Login() {
       <div className="num -ml-[0.05em] mt-6 text-[160px]">{daysToRace()}</div>
       <h1 className="serif mt-2 text-[44px]">days to go.<br /><span className="text-ink3">Sign in to train.</span></h1>
       {!sent ? (
-        <form onSubmit={send} className="mt-10 space-y-6">
-          <label className="block"><Label className="mb-1">Team email</Label><input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inp} /></label>
-          <button disabled={busy} className={`${btnPrimary} w-full`}>{busy ? "Sending…" : "Email me a sign-in link"}</button>
-          <p className="text-[11px] uppercase tracking-wider text-ink3">Invite only · no passwords</p>
+        <form onSubmit={signIn} className="mt-10 space-y-6">
+          <label className="block"><Label className="mb-1">Team email</Label><input type="email" name="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inp} /></label>
+          <label className="block"><Label className="mb-1">Password</Label><input type="password" name="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} className={inp} /></label>
+          <button disabled={busy || !pw} className={`${btnPrimary} w-full`}>{busy ? "Signing in…" : "Sign in"}</button>
+          <p className="text-[15px] text-ink2">You stay signed in on this device until you sign out.</p>
+          <button type="button" onClick={send} disabled={busy} className={btnQuiet}>No password yet? Email me a sign-in link</button>
         </form>
       ) : (
-        <form onSubmit={verify} className="mt-10 space-y-6">
-          <p className="font-serif text-2xl leading-snug">Sent to {clean}. Open the email on this device and tap the link.</p>
-          <p className="text-[15px] text-ink2">Not there after a minute? Check spam. You stay signed in on this device afterwards.</p>
-          {!useCode ? <button type="button" onClick={() => setUseCode(true)} className={btnQuiet}>I have a code instead</button> : <>
-          <label className="block"><Label className="mb-1">Code</Label><input inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} placeholder="00000000" className={`${inp} num !text-[64px] tracking-[.12em]`} /></label>
-          <button disabled={busy || code.length < 6} className={`${btnPrimary} w-full`}>{busy ? "Checking…" : "Sign in"}</button></>}
-          <button type="button" onClick={() => { setSent(false); setCode(""); }} className={btnQuiet}>Use a different email</button>
-        </form>
+        <div className="mt-10 space-y-5">
+          <p className="font-serif text-2xl leading-snug">Sent to {clean}. Tap the link in the email.</p>
+          {app
+            ? <p className="text-[15px] text-ink2">The link opens in Safari, not in this Home Screen app. Once you're in, open Settings there, set a password, then come back here and sign in with it. You only do this once.</p>
+            : <p className="text-[15px] text-ink2">Not there after a minute? Check spam. Then set a password in Settings, so the Home Screen app can sign in too.</p>}
+          <button type="button" onClick={() => setSent(false)} className={btnQuiet}>Back</button>
+        </div>
       )}
       {err && <p className="mt-4 border-l-2 border-run pl-3 text-run" role="alert">{err}</p>}
     </div>

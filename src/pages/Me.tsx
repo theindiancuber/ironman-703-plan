@@ -5,6 +5,8 @@ import { levelOf } from "../lib/stats";
 import { Bib, Label, Section, btnSecondary, toast } from "../components/ui";
 import { resetDemo } from "../lib/demo";
 import { WidgetSetup } from "../components/WidgetSetup";
+import { PasswordSetup } from "../components/PasswordSetup";
+import { sb } from "../lib/supabase";
 
 type Theme = "auto" | "dark" | "light";
 export const applyTheme = (t: Theme) => {
@@ -17,6 +19,8 @@ export const savedTheme = (): Theme => { try { return (localStorage.getItem("the
 export function Me() {
   const { me, data, backend, reload, signOut, demo } = useStore();
   const lv = levelOf(data, me);
+  const [email, setEmail] = useState("");
+  useEffect(() => { if (!demo) sb.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? "")); }, [demo]);
   const [theme, setTheme] = useState<Theme>(savedTheme);
   useEffect(() => { try { localStorage.setItem("theme", theme); } catch { /* ignore */ } applyTheme(theme); }, [theme]);
   async function setLevel(l: Level) { await backend.saveLevel(l); await reload(); toast(`Plan set to ${l === "lean" ? "Lean" : "Middle"}.`); }
@@ -46,6 +50,10 @@ export function Me() {
           <div className="hair grid gap-1 py-3 sm:grid-cols-[160px_1fr]"><dt className="label">iPhone</dt><dd>Open in Safari, tap Share, then <b className="font-medium">Add to Home Screen</b>.</dd></div>
           <div className="hair grid gap-1 py-3 sm:grid-cols-[160px_1fr]"><dt className="label">Android</dt><dd>Open in Chrome, tap the ⋮ menu, then <b className="font-medium">Add to Home screen</b>.</dd></div>
         </dl>
+      </Section>
+
+      <Section title="Sign-in">
+        <PasswordSetup demo={demo} email={email} />
       </Section>
 
       <Section title="Home Screen widget">
