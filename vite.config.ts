@@ -14,7 +14,7 @@ function planJson(): Plugin {
       const days = [];
       for (let i = 0; i < WEEKS * 7; i++) {
         const date = addDays(START, i), d = day(date);
-        if (d.ss.length) days.push({ date, week: d.w, phase: d.ph, sessions: d.ss });
+        if (d.ss.length) days.push({ date, week: d.w, phase: d.ph, holiday: d.flex, sessions: d.ss });
       }
       this.emitFile({ type: "asset", fileName: "plan.json", source: JSON.stringify({ version: 1, start: START, weeks: WEEKS, days }) });
     },

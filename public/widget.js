@@ -9,13 +9,13 @@ const PUB = "sb_publishable_0e3ijtb2L7diJ0v0r_fRnw_r6H6iQ-5"; // publishable, sa
 const RACE = "2027-07-25";
 
 const C = {
-  paper: Color.dynamic(new Color("#F2EDE4"), new Color("#11100E")),
-  ink: Color.dynamic(new Color("#16140F"), new Color("#EEE9E0")),
-  ink2: Color.dynamic(new Color("#5E584E"), new Color("#A39C90")),
-  ink3: Color.dynamic(new Color("#948C7F"), new Color("#6E685F")),
-  rule: Color.dynamic(new Color("#D8D0C2"), new Color("#2C2A26")),
-  signal: Color.dynamic(new Color("#F0531C"), new Color("#FF6A33")),
-  good: Color.dynamic(new Color("#2F7A4B"), new Color("#5DBB7E")),
+  paper: Color.dynamic(new Color("#F1EEE8"), new Color("#0B0B0A")),
+  ink: Color.dynamic(new Color("#12110F"), new Color("#EEE9E0")),
+  ink2: Color.dynamic(new Color("#57524A"), new Color("#A39C90")),
+  ink3: Color.dynamic(new Color("#57524A"), new Color("#A39C90")), // same as ink2: the faint grey failed contrast
+  rule: Color.dynamic(new Color("#8A8479"), new Color("#67635A")),
+  signal: Color.dynamic(new Color("#C9410B"), new Color("#FF6A33")),
+  good: Color.dynamic(new Color("#237A38"), new Color("#69E060")),
 };
 const num = (n) => { try { return new Font("AvenirNextCondensed-Heavy", n); } catch (e) { return Font.heavySystemFont(n); } };
 const label = (n = 10) => Font.semiboldSystemFont(n);
@@ -67,10 +67,10 @@ async function getSummary(st, key) {
   }
 }
 
-// What the widget shows, worked out the same way as the site (stats.ts).
+// What the widget shows, worked out the same way as the site (src/lib/stats.ts).
+// tests/widget.test.js runs this against the site's own numbers, so the two cannot drift apart.
 function model(plan, sum, t) {
   const lv = (sum && sum.level) || "lean";
-  const logs = (sum && sum.logs) || [];
   const byDate = {};
   for (const d of plan.days) byDate[d.date] = d;
   // Personal adjustments (plan_adjustments) on top of the shared plan.
@@ -82,25 +82,58 @@ function model(plan, sum, t) {
     else ss = ss.map((x) => x.sid !== a.sid ? x : { ...x, sport: a.sport || x.sport, t: a.t || x.t, min: a.min == null ? x.min : a.min });
     byDate[a.date] = { ...base, sessions: ss };
   }
-  const done = (date, sid) => logs.some((w) => w.date === date && w.sid === sid && w.status !== "skipped");
-  const fromGarmin = (date, sid) => logs.some((w) => w.date === date && w.sid === sid && w.source === "garmin");
-  const td = byDate[t];
-  const today = td ? td.sessions.filter((s) => s.sport !== "other" || s.race).map((s) => ({ t: s.t, min: s.min, sport: s.sport, done: done(t, s.sid), garmin: fromGarmin(t, s.sid), bonus: !required(s, lv) && !s.race })) : [];
   const mon = mondayOf(t);
+  const week = [];
+  for (let i = 0; i < 7; i++) { const x = addDays(mon, i); week.push({ date: x, d: byDate[x] }); }
+  const holiday = week.some(({ d }) => d && (d.holiday === true || d.week === 2 || d.week === 3));
+
+  // One entry per real workout: Garmin's copy of a session already logged by hand is dropped.
+  let logs = ((sum && sum.logs) || []).filter((w) => w.status !== "skipped" && w.date >= mon && w.date <= addDays(mon, 6)).map((w) => ({ ...w }));
+  const manual = logs.filter((w) => w.source !== "garmin");
+  const usedManual = new Set();
+  logs = logs.filter((g) => {
+    if (g.source !== "garmin" || g.sid) return true;
+    const m = manual.find((x) => !usedManual.has(x) && x.date === g.date && x.sport === g.sport);
+    if (!m) return true;
+    usedManual.add(m); m.source = "garmin"; // keep the tick, remember Garmin sent it
+    return false;
+  });
+  // A session logged on its own day, or a workout from another day this week that counts for it.
+  const direct = (date, sid) => logs.find((w) => w.date === date && w.sid === sid && !w.moved);
+  const planned = (w) => w.sid && w.sid !== "extra" && byDate[w.date] && byDate[w.date].sessions.some((s) => s.sid === w.sid);
+  const credit = {};
+  for (const w of logs.filter((x) => x.sid !== "extra" && !planned(x)).sort((a, b) => (a.date < b.date ? -1 : 1))) {
+    for (const { date, d } of week) {
+      if (date > t || !d) continue;
+      const s = d.sessions.find((o) => o.sport === w.sport && required(o, lv) && !direct(date, o.sid) && !credit[date + "|" + o.sid]);
+      if (s) { credit[date + "|" + s.sid] = w; w.moved = true; break; }
+    }
+  }
+  const logOf = (date, sid) => direct(date, sid) || credit[date + "|" + sid];
+  const done = (date, sid) => !!logOf(date, sid);
+  const fromGarmin = (date, sid) => { const w = logOf(date, sid); return !!w && w.source === "garmin"; };
+
+  const td = byDate[t];
+  const shown = (s) => s.sport !== "other" || s.race;
+  const today = td ? td.sessions.filter(shown).map((s) => ({ t: s.t, min: s.min, sport: s.sport, done: done(t, s.sid), garmin: fromGarmin(t, s.sid), bonus: !required(s, lv) && !s.race })) : [];
   const days = [];
-  let plan_n = 0, done_n = 0;
-  for (let i = 0; i < 7; i++) {
-    const x = addDays(mon, i), d = byDate[x], flex = d && (d.week === 2 || d.week === 3);
+  let plan_n = 0, done_n = 0, part_n = 0;
+  for (const { date: x, d } of week) {
     const req = d ? d.sessions.filter((s) => required(s, lv)) : [];
+    for (const s of req) {
+      plan_n++;
+      const w = logOf(x, s.sid);
+      // In a holiday week the minimum version counts in full; otherwise part done is half.
+      if (w) { if (w.status === "partial" && !holiday) part_n++; else done_n++; }
+    }
     const any = d ? d.sessions.some((s) => done(x, s.sid)) : false;
     const all = req.length > 0 && req.every((s) => done(x, s.sid));
-    if (!flex) { for (const s of req) { if (x < t || done(x, s.sid)) plan_n++; if (done(x, s.sid)) done_n++; } }
-    const ss = d ? d.sessions.filter((s) => s.sport !== "other" || s.race).map((s) => ({ t: s.t, min: s.min, done: done(x, s.sid), bonus: !required(s, lv) && !s.race })) : [];
-    days.push({ date: x, rest: req.length === 0, done: all || (flex && any), part: any && !all, today: x === t, past: x < t, ss });
+    const ss = d ? d.sessions.filter(shown).map((s) => ({ t: s.t, min: s.min, done: done(x, s.sid), bonus: !required(s, lv) && !s.race })) : [];
+    days.push({ date: x, rest: req.length === 0, done: all, part: any && !all, today: x === t, past: x < t, ss });
   }
-  const week = td ? td.week : (plan.days.find((d) => d.date >= mon) || {}).week;
+  const wk = td ? td.week : (plan.days.find((d) => d.date >= mon) || {}).week;
   const left = Math.max(0, Math.round((P(RACE) - P(t)) / 864e5));
-  return { today, days, plan_n, done_n, week, left, flex: week === 2 || week === 3 };
+  return { today, days, plan_n, done_n, part_n, week: wk, left, flex: holiday };
 }
 
 function text(stack, s, font, color, lines = 1) {
@@ -142,7 +175,7 @@ function build(fam, m, sum, err) {
     if (fam === "accessoryInline") { text(w, `${m.left} days · ${m.done_n}/${m.plan_n} this week`, label(12), Color.white()); return w; }
     text(w, `${m.left} DAYS TO CALGARY`, label(11), Color.white());
     text(w, first ? `${first.done ? "✓ " : ""}${first.t}` : "Rest day", Font.semiboldSystemFont(14), Color.white());
-    text(w, m.flex ? "Holiday week: anything counts" : `${m.done_n} of ${m.plan_n} done this week`, Font.systemFont(12), Color.white());
+    text(w, `${m.done_n} of ${m.plan_n} done this week${m.flex ? " · holiday" : ""}`, Font.systemFont(12), Color.white());
     return w;
   }
 
@@ -173,7 +206,7 @@ function build(fam, m, sum, err) {
     text(l, String(m.left), num(64), C.ink);
     text(l, "days to go", label(11), C.ink3);
     top.addSpacer();
-    text(top, m.flex ? "Holiday week" : `Week ${m.week} · ${m.done_n} of ${m.plan_n}`, Font.mediumSystemFont(13), C.ink2);
+    text(top, `Week ${m.week} · ${m.done_n} of ${m.plan_n}${m.flex ? " · holiday" : ""}`, Font.mediumSystemFont(13), C.ink2);
     w.addSpacer(10);
     const DOW = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
     m.days.forEach((d, i) => {
@@ -190,7 +223,7 @@ function build(fam, m, sum, err) {
       if (s && s.done) {
         const ck = SFSymbol.named("checkmark.circle.fill"); ck.applyFont(Font.systemFont(15));
         const im = row.addImage(ck.image); im.imageSize = new Size(15, 15); im.tintColor = C.good;
-      } else if (s && d.past && !s.bonus && !m.flex) text(row, "missed", Font.systemFont(11), C.ink3);
+      } else if (s && d.past && !s.bonus && !m.flex) text(row, "open", Font.systemFont(11), C.ink2);
       w.addSpacer(6);
     });
     w.addSpacer();
@@ -218,7 +251,7 @@ function build(fam, m, sum, err) {
   const b = w.addStack(); b.centerAlignContent();
   dots(b, m.days, 10);
   b.addSpacer();
-  text(b, m.flex ? "Holiday week" : `Week ${m.week} · ${m.done_n} of ${m.plan_n}`, Font.mediumSystemFont(12), C.ink2);
+  text(b, `Week ${m.week} · ${m.done_n} of ${m.plan_n}${m.flex ? " · holiday" : ""}`, Font.mediumSystemFont(12), C.ink2);
   return w;
 }
 
@@ -235,3 +268,4 @@ module.exports = async function run(key) {
   else await w.presentMedium();
   Script.complete();
 };
+module.exports.model = model; // for tests
