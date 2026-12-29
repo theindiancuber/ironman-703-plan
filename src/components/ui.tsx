@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import type { Sport } from "../lib/plan";
 import type { Person } from "../lib/types";
 
@@ -47,12 +47,39 @@ export function Scale({ value, onChange, words, label, cols = 5 }: { value: numb
   );
 }
 
+/** Every page starts the same way, on the centre line: a small context line, then one title.
+ *  Previous and next, when a page has them, sit either side of the title. */
+export function PageHead({ label, title, prev, next, children }: { label: ReactNode; title: ReactNode; prev?: ReactNode; next?: ReactNode; children?: ReactNode }) {
+  return (
+    <header className="pt-6 text-center md:pt-12">
+      <Label>{label}</Label>
+      <div className="mt-2 grid grid-cols-[44px_1fr_44px] items-center gap-2"><span>{prev}</span><h1 className="cond text-[34px] md:text-[48px]">{title}</h1><span>{next}</span></div>
+      {children}
+    </header>
+  );
+}
+export const navBtn = "grid size-11 place-items-center rounded-full text-ink2 hover:bg-sheet hover:text-ink disabled:opacity-30";
+
+/** A section: a centred small heading over a hairline. Pass `right` only for table-like headers. */
 export function Section({ title, right, children, className = "" }: { title: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`hair mt-8 pt-4 md:mt-10 ${className}`}>
-      <div className="mb-3 flex items-center justify-between gap-3"><h2 className="label !text-ink">{title}</h2>{right}</div>
-      {children}
+    <section className={`hair mt-10 pt-5 md:mt-14 ${className}`}>
+      <div className={`mb-4 flex items-center gap-3 ${right ? "justify-between" : "justify-center"}`}><h2 className="label !text-ink">{title}</h2>{right}</div>
+      <div>{children}</div>
     </section>
+  );
+}
+
+/** Secondary content stays folded away until asked for. `row` looks like a settings row; the default is a centred link. */
+export function More({ label, hint, row, children }: { label: ReactNode; hint?: ReactNode; row?: boolean; children: ReactNode }) {
+  return (
+    <details className={`group ${row ? "hair first:border-t-0" : ""}`}>
+      <summary className={`flex min-h-12 cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden ${row ? "justify-between py-2 text-ink" : "mx-auto w-fit text-ink2 hover:text-ink"}`}>
+        <span>{label}{hint && <span className="ml-2 text-[14px] font-normal text-ink2">{hint}</span>}</span>
+        <ChevronDown size={16} className="shrink-0 text-ink2 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+      </summary>
+      <div className={row ? "pb-5" : "pt-2"}>{children}</div>
+    </details>
   );
 }
 

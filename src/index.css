@@ -25,14 +25,15 @@ button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 ::selection { background: var(--ink); color: var(--paper); }
 
-/* Roles */
-.num { font-family: var(--font-num); font-variation-settings: "wdth" 62; font-weight: 800; letter-spacing: -0.02em; line-height: .82; font-feature-settings: "tnum"; }
-.cond { font-family: var(--font-num); font-variation-settings: "wdth" 62; font-weight: 800; letter-spacing: -0.005em; line-height: .95; }
-.label { font-family: var(--font-sans); font-weight: 600; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--ink2); font-feature-settings: "tnum"; }
-.tab { font-variant-numeric: tabular-nums; }
-.startline { border-top: 2px solid var(--ink); }
-.hair { border-top: 1px solid var(--rule); }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Roles. In a layer, so a utility class on the same element always wins. */
+@layer components {
+  .num { font-family: var(--font-num); font-variation-settings: "wdth" 62; font-weight: 800; letter-spacing: -0.02em; line-height: .82; font-feature-settings: "tnum"; }
+  .cond { font-family: var(--font-num); font-variation-settings: "wdth" 62; font-weight: 800; letter-spacing: -0.005em; line-height: .95; }
+  .label { font-family: var(--font-sans); font-weight: 600; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--ink2); font-feature-settings: "tnum"; }
+  .tab { font-variant-numeric: tabular-nums; }
+  .hair { border-top: 1px solid var(--rule); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 
 .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 8px); }
 .pt-safe { padding-top: env(safe-area-inset-top); }

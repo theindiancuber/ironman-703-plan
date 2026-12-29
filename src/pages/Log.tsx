@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useStore } from "../lib/store";
 import { fmt, today } from "../lib/dates";
 import { day, type Sport } from "../lib/plan";
-import { SportIcon, btnPrimary } from "../components/ui";
+import { PageHead, SportIcon, btnPrimary } from "../components/ui";
 import { figures, sourceWords } from "../components/SessionCard";
 import { EXTRA, PEOPLE, type Person, type Workout } from "../lib/types";
 import { SPORT } from "../lib/fun";
@@ -23,25 +23,24 @@ export function Log({ onLog }: { onLog: (t: LogTarget) => void }) {
     .sort((a, b) => (b.date + (b.created_at ?? "")).localeCompare(a.date + (a.created_at ?? "")));
   const groups = new Map<string, typeof list>();
   list.forEach((w) => groups.set(w.date, [...(groups.get(w.date) ?? []), w]));
-  const chip = (on: boolean) => `min-h-11 rounded-full border px-4 text-[12px] font-semibold uppercase tracking-wider ${on ? "border-ink bg-ink text-paper" : "border-ink2 text-ink2 hover:border-ink"}`;
+  const chip = (on: boolean) => `min-h-11 rounded-full px-4 text-[14px] font-medium ${on ? "bg-ink text-paper" : "text-ink2 hover:bg-sheet hover:text-ink"}`;
   return (
     <>
-      <header className="flex flex-wrap items-end justify-between gap-4 pt-5 md:pt-10">
-        <h1 className="cond text-[44px] md:text-[56px]">Training log</h1>
-        <button onClick={() => onLog({ date: today() })} className={btnPrimary}>Log a workout</button>
-      </header>
-      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filter by person">
+      <PageHead label={who === "all" ? "Both of you" : who === me ? "Your workouts" : `${who}'s workouts`} title="Training log">
+        <button onClick={() => onLog({ date: today() })} className={`${btnPrimary} mt-5 !min-h-12`}>Log a workout</button>
+      </PageHead>
+      <div className="mt-5 flex flex-wrap justify-center gap-1" role="group" aria-label="Filter by person">
         <button className={chip(who === "all")} aria-pressed={who === "all"} onClick={() => setWho("all")}>Both</button>
         {PEOPLE.map((p) => <button key={p} className={chip(who === p)} aria-pressed={who === p} onClick={() => setWho(p)}>{p === me ? "Me" : p}</button>)}
       </div>
-      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Filter by sport">
+      <div className="mt-1 flex flex-wrap justify-center gap-1" role="group" aria-label="Filter by sport">
         <button className={chip(sport === "all")} aria-pressed={sport === "all"} onClick={() => setSport("all")}>All</button>
         {(["swim", "bike", "run", "strength"] as Sport[]).map((s) => <button key={s} className={chip(sport === s)} aria-pressed={sport === s} onClick={() => setSport(s)}>{SPORT[s].label}</button>)}
       </div>
-      {list.length === 0 && <p className="cond mt-14 text-[30px] text-ink2">Nothing here yet. The first one is the hardest.</p>}
+      {list.length === 0 && <p className="mt-14 text-center text-[17px] text-ink2">Nothing here yet. The first one is the hardest.</p>}
       {[...groups].map(([d, ws]) => (
-        <section key={d} className="hair mt-8 pt-3">
-          <h2 className="label !text-ink">{d === today() ? "Today" : fmt(d, { weekday: "long", day: "numeric", month: "long" })}</h2>
+        <section key={d} className="hair mt-10 pt-5">
+          <h2 className="label text-center !text-ink">{d === today() ? "Today" : fmt(d, { weekday: "long", day: "numeric", month: "long" })}</h2>
           <div className="mt-1">
             {ws.map((w) => {
               const pl = plannedFor(w), own = w.person === me;

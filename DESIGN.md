@@ -16,6 +16,19 @@ Take the feeling, not any brand.
 9. **Movement only follows something you did**, and finishes inside 0.7 s. Nothing moves with reduced motion on.
 10. **Today's session, its length and its button sit on the first phone screen.**
 
+## Layout
+- **One centre line.** Every page is a single column (680 px at most) in the middle of the window, on a phone
+  and on a laptop. Titles, the band, the session and its buttons are centred on it. Lists read left to right
+  inside the column.
+- **Every page starts the same way** (`PageHead`): one small context line, one title. Previous and next sit
+  either side of the title.
+- **Laptop and tablet:** one top bar. Mark on the left, sections in the middle, you on the right. No side rail.
+  **Phone:** a tab bar at the bottom.
+- **Two people are mirrored** about the centre line, side by side, with the same things in the same order.
+- **Show the important part, fold the rest** (`More`). Today shows the session, its length, one line of what to
+  do, and the button. The full steps, the check-in, setup guides and trivia open on request.
+- Do not add side panels, cards in a second column, or anything that pulls the page to one side.
+
 ## Colour
 | Token | Paper | Night | Use |
 |---|---|---|---|

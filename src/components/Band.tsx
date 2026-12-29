@@ -5,7 +5,7 @@ import { LIGHTS, weekWords, type WeekSum } from "../lib/stats";
 const DOTS: Record<string, string> = { 0: "01110100011001110101110011000101110", 1: "00100011000010000100001000010001110", 2: "01110100010000100010001000100011111", 3: "11110000010000101110000010000111110", 4: "00010001100101010010111110001000010", 5: "11111100001111000001000011000101110", 6: "00110010001000011110100011000101110", 7: "11111000010001000100010000100001000", 8: "01110100011000101110100011000101110", 9: "01110100011000101111000010001001100", "%": "11001110100001000100010000101110011" };
 /** The dot-matrix percentage. Decorative: the words beside it always say the same thing. */
 export function DotNumber({ text, dot = 6, full = false }: { text: string; dot?: number; full?: boolean }) {
-  const gap = dot * 0.55, pitch = dot + gap, gw = 5 * dot + 4 * gap + dot * 1.5, w = text.length * gw - dot * 1.5, h = 7 * dot + 6 * gap;
+  const gap = Math.round(dot / 2), pitch = dot + gap, gw = 5 * dot + 4 * gap + dot * 1.5, w = text.length * gw - dot * 1.5, h = 7 * dot + 6 * gap;
   return (
     <svg width={Math.round(w)} height={Math.round(h)} viewBox={`0 0 ${w} ${h}`} aria-hidden className="shrink-0">
       {[...text].map((ch, g) => [...(DOTS[ch] ?? DOTS[0])].map((on, i) => (
@@ -35,6 +35,7 @@ export function Lights({ sums, lit, small }: { sums: WeekSum[]; lit: number; sma
   const groups = sums.reduce((a, s) => a + s.total, 0), total = groups * LIGHTS, bonus = sums.some((s) => s.bonus);
   return (
     <div className={`flex items-center ${small ? "gap-[4px]" : "gap-[6px]"}`} aria-hidden>
+      <span className="size-2 shrink-0" />
       {Array.from({ length: groups }, (_, g) => (
         <span key={g} className={`flex flex-1 ${small ? "gap-[1.5px]" : "gap-[2.5px]"}`}>
           {Array.from({ length: LIGHTS }, (_, k) => { const i = g * LIGHTS + k; return <i key={k} className={`light flex-1 ${small ? "h-2 rounded-[1.5px]" : "h-4 rounded-[2px]"}`} style={{ background: i < lit ? ramp(total > 1 ? i / (total - 1) : 0) : "var(--unlit)" }} />; })}
@@ -51,11 +52,10 @@ export function WeekBand({ sum, sub }: { sum: WeekSum; sub: string }) {
   const lit = useLit(sum.lit), pct = sum.lights ? Math.round((lit / sum.lights) * 100) : 0;
   return (
     <div role="img" aria-label={`This week: ${weekWords(sum)}, ${sum.pct} percent${sum.bonus ? ", plus the bonus run" : ""}`}>
-      <div className="flex items-end justify-between gap-4">
-        <DotNumber text={`${pct}%`} full={sum.total > 0 && lit >= sum.lights} />
-        <div className="min-w-0 text-right"><div className="font-semibold">{weekWords(sum)}</div><div className="text-[14px] text-ink2">{sub}</div></div>
-      </div>
-      <div className="mt-3.5"><Lights sums={[sum]} lit={lit} /></div>
+      <div className="flex justify-center md:hidden"><DotNumber text={`${pct}%`} full={sum.total > 0 && lit >= sum.lights} /></div>
+      <div className="hidden justify-center md:flex"><DotNumber text={`${pct}%`} dot={8} full={sum.total > 0 && lit >= sum.lights} /></div>
+      <div className="mt-3 text-center"><span className="font-semibold">{weekWords(sum)}</span> <span className="text-ink2">· {sub}</span></div>
+      <div className="mt-3"><Lights sums={[sum]} lit={lit} /></div>
     </div>
   );
 }

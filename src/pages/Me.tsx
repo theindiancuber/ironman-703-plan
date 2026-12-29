@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useStore } from "../lib/store";
 import { LEVELS, type Level } from "../lib/plan";
 import { levelOf } from "../lib/stats";
-import { Label, Section, Tag, btnSecondary, toast } from "../components/ui";
+import { BIB, More, PageHead, Section, btnSecondary, toast } from "../components/ui";
 import { resetDemo } from "../lib/demo";
 import { WidgetSetup } from "../components/WidgetSetup";
 import { PasswordSetup } from "../components/PasswordSetup";
@@ -33,7 +33,7 @@ export function Me() {
   const mark = (on: boolean) => <span className={`grid size-5 place-items-center rounded-full border-2 ${on ? "border-ink" : "border-miss"}`}>{on && <span className="size-2.5 rounded-full bg-ink" />}</span>;
   return (
     <>
-      <header className="pt-5 md:pt-10"><Label>Settings</Label><h1 className="mt-2"><Tag p={me} /></h1></header>
+      <PageHead label={`Bib ${BIB[me]} · settings`} title={me} />
 
       <Section title="Your plan">
         {(Object.keys(LEVELS) as Level[]).map((l) => (
@@ -49,20 +49,19 @@ export function Me() {
         ))}
       </Section>
 
-      {!standalone() && (
-        <Section title="On your phone">
-          <dl>
-            <div className="hair grid gap-1 py-3 first:border-t-0 sm:grid-cols-[160px_1fr]"><dt className="label">iPhone</dt><dd>Open in Safari, tap Share, then <b className="font-semibold">Add to Home Screen</b>.</dd></div>
-            <div className="hair grid gap-1 py-3 sm:grid-cols-[160px_1fr]"><dt className="label">Android</dt><dd>Open in Chrome, tap the ⋮ menu, then <b className="font-semibold">Add to Home screen</b>.</dd></div>
-          </dl>
-        </Section>
-      )}
+      {/* Set up once, then out of the way. */}
+      <Section title="Set up">
+        {!standalone() && (
+          <More row label="Add to your Home Screen">
+            <p className="text-[15px] text-ink2"><b className="font-semibold text-ink">iPhone:</b> open in Safari, tap Share, then Add to Home Screen.<br /><b className="font-semibold text-ink">Android:</b> open in Chrome, tap the ⋮ menu, then Add to Home screen.</p>
+          </More>
+        )}
+        <More row label="Sign-in password"><PasswordSetup demo={demo} email={email} /></More>
+        <More row label="Calendar"><CalendarSetup demo={demo} /></More>
+        <More row label="Home Screen widget"><WidgetSetup demo={demo} /></More>
+      </Section>
 
-      <Section title="Sign-in"><PasswordSetup demo={demo} email={email} /></Section>
-      <Section title="Calendar"><CalendarSetup demo={demo} /></Section>
-      <Section title="Home Screen widget"><WidgetSetup demo={demo} /></Section>
-
-      <div className="mt-10 flex flex-wrap gap-3">
+      <div className="mt-12 flex flex-wrap justify-center gap-3">
         {demo && <button onClick={() => { resetDemo(); location.reload(); }} className={btnSecondary}>Reset demo data</button>}
         <button onClick={signOut} className={btnSecondary}>Sign out</button>
       </div>

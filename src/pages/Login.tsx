@@ -32,9 +32,9 @@ export function Login() {
   const inp = "w-full border-0 border-b border-ink2 bg-transparent px-0 py-3 text-xl outline-none placeholder:text-miss focus:border-b-2";
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-10">
-      <Label>IRONMAN 70.3 · Calgary · 25 Jul 2027</Label>
-      <div className="num -ml-[0.05em] mt-6 text-[160px]">{daysToRace()}</div>
-      <h1 className="cond mt-3 text-[40px]">days to go.<br /><span className="text-ink2">Sign in to train.</span></h1>
+      <Label className="text-center">IRONMAN 70.3 · Calgary · 25 Jul 2027</Label>
+      <div className="num mt-6 text-center text-[140px]">{daysToRace()}</div>
+      <h1 className="cond mt-3 text-center text-[36px]">days to go<br /><span className="text-ink2">Sign in to train</span></h1>
       {!sent ? (
         <form onSubmit={signIn} className="mt-10 space-y-6">
           <label className="block"><Label className="mb-1">Team email</Label><input type="email" name="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inp} /></label>
