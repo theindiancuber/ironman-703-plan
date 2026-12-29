@@ -25,8 +25,11 @@ Take the feeling, not any brand.
 - **Laptop and tablet:** one top bar. Mark on the left, sections in the middle, you on the right. No side rail.
   **Phone:** a tab bar at the bottom.
 - **Two people are mirrored** about the centre line, side by side, with the same things in the same order.
-- **Show the important part, fold the rest** (`More`). Today shows the session, its length, one line of what to
-  do, and the button. The full steps, the check-in, setup guides and trivia open on request.
+- **Today's first screen holds three things and nothing else:** the week's number and band, the session that
+  is due (sport, length, name), and one button to log it. It is sized to the window, so they sit in the middle
+  with room around them.
+- **Show the important part, fold the rest** (`More`). The full steps, the check-in, your teammate, the other
+  days, setup guides and trivia sit below the first screen or open on request.
 - Do not add side panels, cards in a second column, or anything that pulls the page to one side.
 
 ## Colour

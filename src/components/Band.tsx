@@ -47,15 +47,15 @@ export function Lights({ sums, lit, small }: { sums: WeekSum[]; lit: number; sma
   );
 }
 
-/** Large band: dot-matrix percentage, the words, and the lights. One screen reader label. */
-export function WeekBand({ sum, sub }: { sum: WeekSum; sub: string }) {
-  const lit = useLit(sum.lit), pct = sum.lights ? Math.round((lit / sum.lights) * 100) : 0;
+/** The hero: the dot-matrix percentage, one quiet line of words, and the lights. One screen reader label. */
+export function WeekBand({ sum, sub }: { sum: WeekSum; sub?: string }) {
+  const lit = useLit(sum.lit), pct = sum.lights ? Math.round((lit / sum.lights) * 100) : 0, full = sum.total > 0 && lit >= sum.lights;
   return (
     <div role="img" aria-label={`This week: ${weekWords(sum)}, ${sum.pct} percent${sum.bonus ? ", plus the bonus run" : ""}`}>
-      <div className="flex justify-center md:hidden"><DotNumber text={`${pct}%`} full={sum.total > 0 && lit >= sum.lights} /></div>
-      <div className="hidden justify-center md:flex"><DotNumber text={`${pct}%`} dot={8} full={sum.total > 0 && lit >= sum.lights} /></div>
-      <div className="mt-3 text-center"><span className="font-semibold">{weekWords(sum)}</span> <span className="text-ink2">· {sub}</span></div>
-      <div className="mt-3"><Lights sums={[sum]} lit={lit} /></div>
+      <div className="flex justify-center md:hidden"><DotNumber text={`${pct}%`} dot={8} full={full} /></div>
+      <div className="hidden justify-center md:flex"><DotNumber text={`${pct}%`} dot={12} full={full} /></div>
+      <div className="mt-5 text-center text-[15px] text-ink2 md:mt-7">{weekWords(sum)} this week{sub ? ` · ${sub}` : ""}</div>
+      <div className="mx-auto mt-4 max-w-[440px]"><Lights sums={[sum]} lit={lit} /></div>
     </div>
   );
 }
